@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useData } from "../context/DataContext";
 import { useSettings } from "../context/SettingsContext";
 import KingCard from "./KingCard";
-import KingGames from "./KingGames";
+import GamesLoader from "./GamesLoader";
 
 const S = 1.4; // size of the pull-cord (bigger number = bigger)
 const SW = 46; // scene width and height (in unscaled px)
@@ -349,7 +349,7 @@ export default function Bell() {
       {cord && createPortal(cord, document.body)}
       {/* the King of Spades overlay (opened by the card icon in the navbar) */}
             <KingCard />
-      <KingGames />
+      <GamesLoader />
     </>
   );
 }

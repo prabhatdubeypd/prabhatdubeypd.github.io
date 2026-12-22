@@ -5,6 +5,7 @@ import { useData } from "../context/DataContext";
 import { tx } from "../lib/i18n";
 import Bell from "./Bell";
 import GamesBanner from "./GamesBanner";
+import { prefetchGames } from "../lib/games";
 
 function useClock(lang, enabled) {
   const [now, setNow] = useState(new Date());
@@ -160,7 +161,7 @@ export default function Navbar() {
           </button>
 
           {/* little card icon: tap it and the King card comes out */}
-                    <div className="relative">
+          <div className="relative" onPointerEnter={features.kingGames !== false ? prefetchGames : undefined}>
             <button
               ref={cardRef}
               onClick={() => summonCard()}

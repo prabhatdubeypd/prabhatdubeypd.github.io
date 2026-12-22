@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../lib/supabase";
-import { GameArt } from "./KingGames";
+import { GameArt } from "./GameArt";
 
 /* ---------- what you can tune ---------- */
 const W = 92; // banner width (px)

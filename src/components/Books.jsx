@@ -1453,24 +1453,24 @@ export default function Books() {
         )}
       </AnimatePresence>
 
-      <Suspense fallback={null}></Suspense>
-      <AnimatePresence>
-        {phase === "inside" && active && (
-          <BookReader
-            key={active.id}
-            c={active}
-            index={activeIndex}
-            list={activeList}
-            lang={lang}
-            start={0}
-            anim={anim}
-            fromZoom={!!rect && anim}
-            onClose={back}
-          />
-        )}
-      </AnimatePresence>
-      
-      
+      {/* BookReader is loaded on demand, so it has to sit inside the Suspense boundary */}
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {phase === "inside" && active && (
+            <BookReader
+              key={active.id}
+              c={active}
+              index={activeIndex}
+              list={activeList}
+              lang={lang}
+              start={0}
+              anim={anim}
+              fromZoom={!!rect && anim}
+              onClose={back}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
     </section>
   );
 }
