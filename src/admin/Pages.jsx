@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Check, Copy, Download, Mail, Trash2, Upload } from "lucide-react";
+import { designById } from "../designs/registry";
+import { designNow } from "../lib/week";
 import { CONTENT_TABLES, db, download, readAll, toCsv, upload } from "./api";
 import { useContent } from "./content";
 import { DAY, ago, country, sourceOf, time } from "./stats";
@@ -39,7 +41,7 @@ export function Overview({ inbox, go, openVisit }) {
               </button>
             ))}
           </div>
-          <Panel title="Live design" side={<button type="button" className="nc-btn" onClick={() => go("designs")}>Change</button>}><p className="text-[20px] font-semibold capitalize">{draft.site_settings[0].design || "classic"}</p></Panel>
+          <Panel title="Live design" side={<button type="button" className="nc-btn" onClick={() => go("designs")}>Change</button>}><p className="text-[20px] font-semibold">{designById(designNow(draft.site_settings[0])).name}</p>{draft.site_settings[0].design_options?.week?.on && <p style={{ color: "var(--soft)" }}>Today's turn in your week</p>}</Panel>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { ChartNoAxesCombined, Construction, ExternalLink, Eye, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, SlidersHorizontal } from "lucide-react";
 import "./admin.css";
 import { soonState } from "../lib/backSoon";
+import { designById } from "../designs/registry";
+import { designNow } from "../lib/week";
 import { db } from "./api";
 import { ContentProvider, useContent } from "./content";
 import Designs from "./Designs";
@@ -85,7 +87,7 @@ function Console({ night, setNight }) {
         </nav>
         <main className="nc-page">
           {page === "overview" && <Overview inbox={inbox} go={go} openVisit={openVisit} />}
-          {page === "analytics" && <Suspense fallback={null}><Analytics key={visit} current={saved.site_settings[0].design || "classic"} open={visit} /></Suspense>}
+          {page === "analytics" && <Suspense fallback={null}><Analytics key={visit} current={designById(designNow(saved.site_settings[0])).id} open={visit} /></Suspense>}
           {page === "editor" && <Editor />}
           {page === "designs" && <Designs />}
           {page === "soon" && <Soon />}

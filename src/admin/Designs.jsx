@@ -1,21 +1,26 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { DESIGNS } from "../designs/registry";
+import { DESIGNS, designById } from "../designs/registry";
 import { FIELDS as murasaki } from "../designs/murasaki/copy";
 import { FIELDS as softlaunch } from "../designs/softlaunch/copy";
+import { FIELDS as afterhours } from "../designs/afterhours/copy";
+import { DAYS, designNow } from "../lib/week";
 import { useContent } from "./content";
 import Preview from "./Preview";
 import { Panel, Seg, Switch } from "./ui";
+import Week from "./Week";
 
-const OPTIONS = { murasaki, softlaunch }; // designs with wording or switches of their own
+const OPTIONS = { murasaki, softlaunch, afterhours }; // designs with wording or switches of their own
 
 export default function Designs() {
   const { draft, saved, set, tables } = useContent();
   const row = draft.site_settings[0];
   const ready = "design" in row;
-  const live = saved.site_settings[0].design || "classic";
+  const live = designById(designNow(saved.site_settings[0])).id;
+  const always = saved.site_settings[0].design || "classic";
+  const week = row.design_options?.week || {};
   const chosen = row.design || "classic";
-  const [look, setLook] = useState(chosen);
+  const [look, setLook] = useState(live);
   const [side, setSide] = useState("form");
   const fields = OPTIONS[look] || [];
   const own = row.design_options?.[look] || {};
@@ -24,8 +29,9 @@ export default function Designs() {
     <div className="nc-editor" data-side={side} style={{ gridTemplateColumns: window.innerWidth >= 900 ? "minmax(320px, 1fr) minmax(0, 1.6fr)" : undefined, gridTemplateRows: "minmax(0, 1fr)" }}>
       <div className="nc-side-form nc-scroll grid content-start gap-4">
         <div className="flex items-center gap-3"><h1>Designs</h1><div className="nc-sides ml-auto"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div></div>
-        <p style={{ color: "var(--soft)" }}>Every design shows the same content and features. Pick one to look at it, then make it live.</p>
+        <p style={{ color: "var(--soft)" }}>Every design shows the same content and features. Pick one to look at it, then make it live, or give each day of the week its own.</p>
         {!ready && <p role="alert" style={{ color: "var(--amber)" }}>Run supabase/admin-setup.sql first: the design setting is not in the database yet.</p>}
+        {ready && <Week row={row} saved={saved.site_settings[0]} set={set} onLook={setLook} />}
         {DESIGNS.map((d) => (
           <div key={d.id} className="nc-panel" style={look === d.id ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
             <button type="button" className="flex w-full items-center gap-4 text-left" onClick={() => setLook(d.id)}>
@@ -33,8 +39,9 @@ export default function Designs() {
               <span className="min-w-0"><b className="block text-[16px]">{d.name}</b><span style={{ color: "var(--soft)" }}>{d.note}</span></span>
               {live === d.id && <span className="nc-chip ml-auto" style={{ color: "var(--good)" }}><Check size={14} />Live</span>}
             </button>
-            {look === d.id && chosen !== d.id && <button type="button" className="nc-btn mt-4 w-full" disabled={!ready} onClick={() => set("site_settings", row.id, { design: d.id })}>Use {d.name} for the site</button>}
-            {chosen === d.id && live !== d.id && <p className="mt-3" style={{ color: "var(--amber)" }}>Save to make this design live.</p>}
+            {week.on && <p className="mt-3" style={{ color: "var(--soft)" }}>{DAYS.filter(([k]) => (week.days?.[k] || chosen) === d.id).map(([, name]) => name).join(", ") || "Not used this week"}</p>}
+            {!week.on && look === d.id && chosen !== d.id && <button type="button" className="nc-btn mt-4 w-full" disabled={!ready} onClick={() => set("site_settings", row.id, { design: d.id })}>Use {d.name} for the site</button>}
+            {!week.on && chosen === d.id && always !== d.id && <p className="mt-3" style={{ color: "var(--amber)" }}>Save to make this design live.</p>}
           </div>
         ))}
         {ready && fields.length > 0 && (
@@ -51,7 +58,7 @@ export default function Designs() {
       </div>
       <div className="nc-side-preview">
         <div className="nc-sides mb-2"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div>
-        <Preview path={`/?preview=1&design=${look}`} tables={tables} />
+        <Preview path={`/?preview=1&design=${look}`} tables={tables} theme={designById(look).theme} />
       </div>
     </div>
   );

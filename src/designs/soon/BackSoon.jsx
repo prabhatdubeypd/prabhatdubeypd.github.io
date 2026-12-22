@@ -9,7 +9,7 @@ import { soonOf } from "../../lib/backSoon";
 import { prefetchGames } from "../../lib/games";
 import { useSiteSettings } from "../../lib/siteExtras";
 import { supabase } from "../../lib/supabase";
-import useFonts from "../softlaunch/useFonts";
+import useFonts from "../useFonts";
 import { WORDS } from "./copy";
 import "./soon.css";
 
@@ -66,7 +66,7 @@ export default function BackSoon({ back }) {
   const w = WORDS[lang] || WORDS.en;
   const [rows, setRows] = useState([]);
   const playing = useRef(false);
-  useFonts();
+  useFonts("softlaunch");
 
   const until = m.until ? Date.parse(m.until) : null;
   const from = m.from ? Date.parse(m.from) : null;

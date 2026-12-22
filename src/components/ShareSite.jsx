@@ -112,7 +112,11 @@ const SOFT_LOOK = {
   soft: true, ink: "#0e0c0d", paper: "#f6f2ea", badge: ["#f2c230", "#f2c230", "#f2c230"], serif: '"Host Grotesk", "Anek Devanagari", Arial, sans-serif', weight: 400,
   sky: ["#f1a7b9", "#f1a7b9", "#f1a7b9"], small: "#0e0c0d", name: "#0e0c0d", text: "#0e0c0d", title: ["#0e0c0d", "#0e0c0d", "#0e0c0d", "#0e0c0d"],
 };
-const look = () => (document.documentElement.dataset.design === "softlaunch" ? SOFT_LOOK : GOLD_LOOK);
+const NIGHT_LOOK = {
+  soft: true, cards: true, ink: "#14110e", paper: "#f1ebe1", badge: ["#ff6a3d", "#ff6a3d", "#ff6a3d"], serif: 'Inter, "Anek Devanagari", Arial, sans-serif', weight: 500,
+  sky: ["#14110e", "#14110e", "#14110e"], small: "#ff8d69", name: "#f1ebe1", text: "#f1ebe1", title: ["#f1ebe1", "#f1ebe1", "#f1ebe1", "#f1ebe1"],
+};
+const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
 
 // a rounded, scannable QR: dark modules on cream, a badge in the middle (error correction H)
 function paintQr(ctx, px, QR, text) {
@@ -156,6 +160,13 @@ function paintQr(ctx, px, QR, text) {
   badge.forEach((color, i) => g.addColorStop(i / 2, color));
   ctx.fillStyle = FG; ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = g; ctx.lineWidth = m * 0.4; ctx.beginPath(); ctx.arc(cx, cy, br - m * 0.5, 0, Math.PI * 2); ctx.stroke();
+  if (look().cards) { // two cards
+    for (const [dx, turn, color] of [[-0.24, -0.16, badge[0]], [0.24, 0.12, BG]]) {
+      ctx.save(); ctx.translate(cx + dx * br, cy); ctx.rotate(turn); ctx.fillStyle = color;
+      rr(ctx, -0.34 * br, -0.4 * br, 0.68 * br, 0.8 * br, 0.15 * br); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
   if (soft) { // the drum
     ctx.lineWidth = br * 0.16; ctx.lineCap = "round";
     for (let i = 0; i < 5; i++) {
@@ -175,7 +186,7 @@ async function makePoster(QR, { url, label, owner, S }) {
   cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
   const k = look();
-  if (k.soft) await Promise.all([document.fonts.load(`400 40px ${k.serif}`, label), document.fonts.load(`400 40px ${k.serif}`, S.point)]).catch(() => {});
+  if (k.soft) await Promise.all([document.fonts.load(`${k.weight} 40px ${k.serif}`, label), document.fonts.load(`${k.weight} 40px ${k.serif}`, S.point)]).catch(() => {});
   const bg = x.createRadialGradient(W / 2, 0, 60, W / 2, H * 0.4, H);
   bg.addColorStop(0, k.sky[0]); bg.addColorStop(0.55, k.sky[1]); bg.addColorStop(1, k.sky[2]);
   x.fillStyle = bg; x.fillRect(0, 0, W, H);

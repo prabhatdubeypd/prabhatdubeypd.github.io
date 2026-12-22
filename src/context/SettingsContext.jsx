@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { isPreview } from "../lib/preview";
 
 const SettingsContext = createContext(null);
@@ -13,13 +13,22 @@ const load = (key, fallback) => {
 };
 
 export function SettingsProvider({ children }) {
-  const [theme, setTheme] = useState(() => load("theme", "light"));
+  // `picked` is the visitor's own choice; until there is one, the design decides (see useNativeTheme)
+  const [picked, setPicked] = useState(() => load("theme_picked", false) || load("theme", "light") === "dark");
+  const [native, setNative] = useState("light");
+  const [chosen, setChosen] = useState(() => load("theme", "light"));
+  const theme = picked ? chosen : native;
+  const setTheme = useCallback((v) => {
+    setChosen(v);
+    setPicked(true);
+    if (!isPreview) localStorage.setItem("theme_picked", "true");
+  }, []);
   const [lang, setLang] = useState(() => load("lang", "en"));
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    if (!isPreview) localStorage.setItem("theme", JSON.stringify(theme));
-  }, [theme]);
+    if (!isPreview && picked) localStorage.setItem("theme", JSON.stringify(theme));
+  }, [theme, picked]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -35,13 +44,19 @@ export function SettingsProvider({ children }) {
     };
     window.addEventListener("kg-set", h);
     return () => window.removeEventListener("kg-set", h);
-  }, []);
+  }, [setTheme]);
 
   return (
-    <SettingsContext.Provider value={{ theme, setTheme, lang, setLang }}>
+    <SettingsContext.Provider value={{ theme, setTheme, lang, setLang, setNative }}>
       {children}
     </SettingsContext.Provider>
   );
 }
 
 export const useSettings = () => useContext(SettingsContext);
+
+/** A design made for the night opens at night, until the visitor chooses for themselves. */
+export function useNativeTheme(theme = "light") {
+  const { setNative } = useContext(SettingsContext);
+  useEffect(() => setNative(theme || "light"), [theme, setNative]);
+}

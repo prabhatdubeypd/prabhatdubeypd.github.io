@@ -13,10 +13,12 @@ import RoomScroll from "./components/RoomScroll";
 import ShareSite from "./components/ShareSite";
 import SiteExtras from "./components/SiteExtras";
 import { useData } from "./context/DataContext";
+import { useNativeTheme } from "./context/SettingsContext";
 import Classic from "./designs/Classic";
 import { designById } from "./designs/registry";
-import useFonts from "./designs/softlaunch/useFonts";
+import useFonts from "./designs/useFonts";
 import "./designs/softlaunch/shared.css";
+import "./designs/afterhours/shared.css";
 import useDesign from "./designs/useDesign";
 import { useBackSoon } from "./lib/backSoon";
 import { connectPreview, isPreview } from "./lib/preview";
@@ -28,7 +30,8 @@ export default function App() {
   const { loading, error } = useData();
   const [route, setRoute] = useState(() => { const r = readRoute(); return isPreview && r?.slug !== "links" ? null : r; }); // short links like /hire, and the /links page
   const design = useDesign(); // which full design to show (null until known)
-  useFonts(design === "softlaunch");
+  useFonts(design);
+  useNativeTheme(design && designById(design).theme);
   const soon = useBackSoon(); // is the "Back soon" page on? (null until known)
   const [epoch, setEpoch] = useState(0); // goes up when the admin preview needs the page rebuilt
   const [heat, setHeat] = useState(null);

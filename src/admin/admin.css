@@ -107,4 +107,10 @@ select.nc-input option { background: #171112; }
 .nc-replay .replayer-wrapper { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .nc-replay iframe { border: 0; background: #fff; }
 
+.nc-day { display: grid; grid-template-columns: 52px minmax(92px, 1fr) minmax(0, 1.3fr); align-items: center; gap: 12px; padding: 4px 6px; border-radius: 14px; }
+.nc-day[data-today] { background: rgba(255, 90, 70, 0.12); }
+.nc-day > button { display: flex; height: 34px; overflow: hidden; border-radius: 9px; } .nc-day > button i { flex: 1; }
+@media (max-width: 560px) { .nc-day { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.5fr); gap: 9px; } }
+.nc-day small { display: block; color: var(--soft); }
+
 @media (prefers-reduced-motion: reduce) { .nc *, .nc-door { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

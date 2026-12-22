@@ -1,0 +1,16 @@
+import { useEffect } from "react";
+
+const css = (families) => `https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@300;400;500;600&${families}&display=swap`;
+const FONTS = {
+  softlaunch: css("family=Fragment+Mono&family=Host+Grotesk:wght@300..600"),
+  afterhours: css("family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,500"),
+};
+
+/** The typefaces of a design whose shared windows also use them, loaded once and only where needed. */
+export default function useFonts(design) {
+  useEffect(() => {
+    const href = FONTS[design];
+    if (!href || document.querySelector(`link[href="${href}"]`)) return;
+    document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+  }, [design]);
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutGrid, Monitor, Moon, RotateCw, Smartphone, Sun, Tablet } from "lucide-react";
 import { Seg, useSize } from "./ui";
 
@@ -53,9 +53,10 @@ function Frame({ device, path, tables, action, look, heat, w, h }) {
   );
 }
 
-export default function Preview({ path = "/?preview=1", tables, action, heat, only }) {
+export default function Preview({ path = "/?preview=1", tables, action, heat, only, theme = "light" }) {
   const [device, setDevice] = useState("phone");
-  const [look, setLook] = useState({ theme: "light", lang: "en" });
+  const [picked, setLook] = useState({ theme: null, lang: "en" }); // no theme: the one the design opens with
+  const look = useMemo(() => ({ lang: picked.lang, theme: picked.theme || theme }), [picked, theme]);
   const [round, setRound] = useState(0);
   const [ref, { w, h }] = useSize();
   const shown = only || device;
@@ -67,7 +68,7 @@ export default function Preview({ path = "/?preview=1", tables, action, heat, on
         {!only && <Seg name="Screen size" value={device} set={setDevice} options={[["phone", "Phone", Smartphone], ["tablet", "Tablet", Tablet], ["desktop", "Desktop", Monitor], ["all", "All three", LayoutGrid]]} />}
         <div className="ml-auto flex">
           <button type="button" className="nc-icon" onClick={() => setLook((l) => ({ ...l, lang: l.lang === "en" ? "hi" : "en" }))} aria-label="Switch preview language">{look.lang === "en" ? "हिं" : "EN"}</button>
-          <button type="button" className="nc-icon" onClick={() => setLook((l) => ({ ...l, theme: l.theme === "light" ? "dark" : "light" }))} aria-label="Light or dark preview">{look.theme === "light" ? <Moon size={16} /> : <Sun size={16} />}</button>
+          <button type="button" className="nc-icon" onClick={() => setLook((l) => ({ ...l, theme: look.theme === "light" ? "dark" : "light" }))} aria-label="Light or dark preview">{look.theme === "light" ? <Moon size={16} /> : <Sun size={16} />}</button>
           <button type="button" className="nc-icon" onClick={() => setRound((r) => r + 1)} aria-label="Reload preview"><RotateCw size={16} /></button>
         </div>
       </div>

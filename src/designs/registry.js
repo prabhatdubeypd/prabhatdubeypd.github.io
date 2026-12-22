@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import InkLoader from "./InkLoader";
+import NightLoader from "./NightLoader";
 import SoftLoader from "./SoftLoader";
 
 /* Every full design of the site. To add one: build it in its own folder, then add a line here.
@@ -26,6 +27,15 @@ export const DESIGNS = [
     swatch: ["#f1a7b9", "#0e0c0d", "#f2c230"],
     View: lazy(() => import("./softlaunch/SoftLaunch.jsx")),
     Loader: SoftLoader,
+  },
+  {
+    id: "afterhours",
+    name: "After Hours",
+    note: "A night gallery hung with your projects",
+    swatch: ["#14110e", "#ff6a3d", "#bba9ff"],
+    theme: "dark", // how it opens for somebody who has not chosen day or night
+    View: lazy(() => import("./afterhours/AfterHours.jsx")),
+    Loader: NightLoader,
   },
 ];
 
