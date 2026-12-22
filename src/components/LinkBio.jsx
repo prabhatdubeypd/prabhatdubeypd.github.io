@@ -5,11 +5,11 @@ import { useSettings } from "../context/SettingsContext";
 import { openCal } from "../lib/cal";
 import { track } from "../lib/analytics";
 
-const GOLD = "linear-gradient(180deg,#fff3bf 0%,#f0cb62 30%,#b8862b 58%,#f6dc8c 80%,#c9972f 100%)";
+const GOLD = "var(--kg-gold,linear-gradient(180deg,#fff3bf 0%,#f0cb62 30%,#b8862b 58%,#f6dc8c 80%,#c9972f 100%))";
 const goldText = { backgroundImage: GOLD, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
 const PANEL = {
-  background: "linear-gradient(160deg, rgba(48,42,32,.9), rgba(16,13,9,.95))",
-  boxShadow: "inset 0 0 0 1px rgba(240,203,98,.45), 0 12px 26px rgba(0,0,0,.4)",
+  background: "var(--kg-panel,linear-gradient(160deg, rgba(48,42,32,.9), rgba(16,13,9,.95)))",
+  boxShadow: "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .45), 0 12px 26px rgba(0,0,0,.4)",
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -183,8 +183,8 @@ export default function LinkBio({ route }) {
   useEffect(() => {
     const html = document.documentElement;
     const prev = [html.style.background, document.body.style.background];
-    html.style.background = "#070504";
-    document.body.style.background = "#070504";
+    html.style.background = "var(--kg-page,#070504)";
+    document.body.style.background = "var(--kg-page,#070504)";
     return () => { html.style.background = prev[0]; document.body.style.background = prev[1]; };
   }, []);
 
@@ -202,8 +202,9 @@ export default function LinkBio({ route }) {
 
   return (
     <div
-      className="fixed inset-0 z-[40] overflow-y-auto text-[#efe8d6]"
-      style={{ background: "radial-gradient(ellipse at 50% 0%, #3a2e16 0%, #15110a 55%, #070504 100%)" }}
+      data-skin="links"
+      className="fixed inset-0 z-[40] overflow-y-auto text-[var(--kg-fg,#efe8d6)]"
+      style={{ background: "var(--kg-page,radial-gradient(ellipse at 50% 0%, #3a2e16 0%, #15110a 55%, #070504 100%))" }}
     >
       <style>{CSS}</style>
 
@@ -220,7 +221,7 @@ export default function LinkBio({ route }) {
       <button
         type="button" onClick={() => setLang(hi ? "en" : "hi")}
         className="fixed right-4 top-4 z-10 rounded-full px-3 py-1.5 text-xs font-semibold"
-        style={{ boxShadow: "inset 0 0 0 1px rgba(240,203,98,.5)", background: "rgba(20,14,6,.65)" }}
+        style={{ boxShadow: "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .5)", background: "var(--kg-pill,rgba(20,14,6,.65))" }}
       >
         {hi ? "EN" : "हिं"}
       </button>
@@ -230,11 +231,11 @@ export default function LinkBio({ route }) {
         <motion.div
           initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 140, damping: 15 }}
-          className="relative h-28 w-28"
+          data-photo className="relative h-28 w-28"
         >
           <div
             className="lb-spin absolute -inset-[3px] rounded-full"
-            style={{ background: "conic-gradient(from 0deg, #fff3bf, #b8862b, #f0cb62, #6e5220, #fff3bf)", filter: "drop-shadow(0 0 14px rgba(240,203,98,.45))" }}
+            style={{ background: "conic-gradient(from 0deg, #fff3bf, #b8862b, #f0cb62, #6e5220, #fff3bf)", filter: "drop-shadow(0 0 14px rgb(var(--kg-g,240 203 98) / .45))" }}
           />
           <div className="absolute inset-0 overflow-hidden rounded-full" style={{ background: "#0a0806", boxShadow: "inset 0 0 0 3px #0a0806" }}>
             {d.ready && photo ? (
@@ -242,7 +243,7 @@ export default function LinkBio({ route }) {
             ) : d.ready ? (
               <div className="grid h-full w-full place-items-center font-serif text-4xl font-bold" style={goldText}>{(name || "P").slice(0, 1)}</div>
             ) : (
-              <div className="lb-pulse h-full w-full" style={{ background: "rgba(240,203,98,.15)" }} />
+              <div className="lb-pulse h-full w-full" style={{ background: "rgb(var(--kg-g,240 203 98) / .15)" }} />
             )}
           </div>
         </motion.div>
@@ -261,7 +262,7 @@ export default function LinkBio({ route }) {
               <motion.p
                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35 }}
                 className="mt-3 flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]"
-                style={{ boxShadow: "inset 0 0 0 1px rgba(240,203,98,.45)", background: "rgba(20,14,6,.6)", color: "#f0cb62" }}
+                style={{ boxShadow: "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .45)", background: "var(--kg-pill,rgba(20,14,6,.6))", color: "var(--kg-hi,#f0cb62)" }}
               >
                 <i className="h-2 w-2 animate-pulse rounded-full bg-green-400" style={{ boxShadow: "0 0 8px #4ade80" }} />
                 {status}
@@ -270,30 +271,30 @@ export default function LinkBio({ route }) {
           </>
         ) : (
           <div className="mt-5 flex flex-col items-center gap-2">
-            <div className="lb-pulse h-8 w-48 rounded-lg" style={{ background: "rgba(240,203,98,.15)" }} />
-            <div className="lb-pulse h-4 w-56 rounded" style={{ background: "rgba(240,203,98,.1)" }} />
+            <div className="lb-pulse h-8 w-48 rounded-lg" style={{ background: "rgb(var(--kg-g,240 203 98) / .15)" }} />
+            <div className="lb-pulse h-4 w-56 rounded" style={{ background: "rgb(var(--kg-g,240 203 98) / .1)" }} />
           </div>
         )}
 
         {/* the big buttons */}
         <div className="mt-7 w-full space-y-3">
           {!d.ready
-            ? [0, 1, 2].map((i) => <div key={i} className="lb-pulse h-[64px] w-full rounded-2xl" style={{ background: "rgba(240,203,98,.1)" }} />)
+            ? [0, 1, 2].map((i) => <div key={i} className="lb-pulse h-[64px] w-full rounded-2xl" style={{ background: "rgb(var(--kg-g,240 203 98) / .1)" }} />)
             : buttons.map((r, i) => (
                 <motion.button
-                  key={r.id} type="button" onClick={() => go(r)}
+                  key={r.id} type="button" onClick={() => go(r)} data-row={r.highlight ? "main" : "link"}
                   initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.07, type: "spring", stiffness: 160, damping: 18 }}
                   whileHover={reduce ? undefined : { y: -3, scale: 1.015 }} whileTap={{ scale: 0.97 }}
                   className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl px-4 py-3.5 text-left"
-                  style={r.highlight ? { background: GOLD, color: "#3b2506", boxShadow: "0 14px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7)" } : PANEL}
+                  style={r.highlight ? { background: GOLD, color: "var(--kg-gold-ink,#3b2506)", boxShadow: "0 14px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7)" } : PANEL}
                 >
                   <span className="pointer-events-none absolute inset-0 overflow-hidden">
                     <i className="lb-sheen absolute -inset-y-6 w-1/3" style={{ left: 0, animationDelay: `${i * 0.8}s`, background: `linear-gradient(90deg, transparent, ${r.highlight ? "rgba(255,255,255,.5)" : "rgba(255,240,190,.16)"}, transparent)` }} />
                   </span>
                   <span
                     className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full"
-                    style={r.highlight ? { background: "rgba(59,37,6,.14)", color: "#3b2506" } : { background: "rgba(240,203,98,.12)", color: "#f0cb62", boxShadow: "inset 0 0 0 1px rgba(240,203,98,.4)" }}
+                    style={r.highlight ? { background: "rgba(59,37,6,.14)", color: "var(--kg-gold-ink,#3b2506)" } : { background: "rgb(var(--kg-g,240 203 98) / .12)", color: "var(--kg-hi,#f0cb62)", boxShadow: "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .4)" }}
                   >
                     <Icon k={r.icon || (r.kind === "hire" ? "hire" : r.kind === "call" ? "call" : r.kind === "site" ? "site" : "link")} />
                   </span>
@@ -316,7 +317,7 @@ export default function LinkBio({ route }) {
                 transition={{ delay: 0.55 + i * 0.06, type: "spring", stiffness: 200, damping: 14 }}
                 whileHover={{ y: -4, scale: 1.1 }} whileTap={{ scale: 0.9 }}
                 className="grid h-11 w-11 place-items-center rounded-full"
-                style={{ ...PANEL, color: "#f0cb62" }}
+                style={{ ...PANEL, color: "var(--kg-hi,#f0cb62)" }}
               >
                 <Icon k={r.icon || "link"} size={20} />
               </motion.button>
@@ -370,13 +371,13 @@ export function LinkGate({ route, done }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="fixed inset-0 grid place-items-center" style={{ background: "radial-gradient(ellipse at 50% 0%, #3a2e16 0%, #15110a 55%, #070504 100%)" }}>
+    <div data-skin="links" className="fixed inset-0 grid place-items-center" style={{ background: "var(--kg-page,radial-gradient(ellipse at 50% 0%, #3a2e16 0%, #15110a 55%, #070504 100%))" }}>
       <div className="text-center">
         <motion.div
-          className="mx-auto h-10 w-10 rounded-full" style={{ border: "3px solid rgba(240,203,98,.25)", borderTopColor: "#f0cb62" }}
+          className="mx-auto h-10 w-10 rounded-full" style={{ border: "3px solid rgb(var(--kg-g,240 203 98) / .25)", borderTopColor: "var(--kg-hi,#f0cb62)" }}
           animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.9, ease: "linear" }}
         />
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: "#c9972f" }}>Opening…</p>
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em]" style={{ color: "var(--kg-hi,#c9972f)" }}>Opening…</p>
       </div>
     </div>
   );

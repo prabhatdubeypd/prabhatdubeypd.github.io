@@ -15,6 +15,8 @@ import SiteExtras from "./components/SiteExtras";
 import { useData } from "./context/DataContext";
 import Classic from "./designs/Classic";
 import { designById } from "./designs/registry";
+import useFonts from "./designs/softlaunch/useFonts";
+import "./designs/softlaunch/shared.css";
 import useDesign from "./designs/useDesign";
 import { useBackSoon } from "./lib/backSoon";
 import { connectPreview, isPreview } from "./lib/preview";
@@ -26,6 +28,7 @@ export default function App() {
   const { loading, error } = useData();
   const [route, setRoute] = useState(() => { const r = readRoute(); return isPreview && r?.slug !== "links" ? null : r; }); // short links like /hire, and the /links page
   const design = useDesign(); // which full design to show (null until known)
+  useFonts(design === "softlaunch");
   const soon = useBackSoon(); // is the "Back soon" page on? (null until known)
   const [epoch, setEpoch] = useState(0); // goes up when the admin preview needs the page rebuilt
   const [heat, setHeat] = useState(null);
@@ -36,6 +39,7 @@ export default function App() {
 
   // the link-in-bio page opens instantly, without waiting for the whole site
   if (route && route.slug === "links") {
+    if (!design) return null; // a moment on the first visit: otherwise the page would change colour in front of them
     return (
       <>
         <LinkBio key={epoch} route={route} />

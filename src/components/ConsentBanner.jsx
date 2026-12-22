@@ -34,7 +34,7 @@ export default function ConsentBanner() {
         <motion.div
           className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-xl rounded-2xl border border-line bg-bg p-4 text-ink shadow-[0_20px_60px_rgba(0,0,0,.3)] md:p-5"
           initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
-          role="dialog" aria-label="Cookie consent"
+          role="dialog" aria-label="Cookie consent" data-skin="note"
         >
           <p className="text-sm opacity-80">
             {tr("cookie_text", "I use analytics cookies to understand how this site is used. Nothing is sold or shared.")}{" "}

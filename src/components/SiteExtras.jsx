@@ -214,7 +214,7 @@ export default function SiteExtras() {
         <motion.div
           aria-hidden="true"
           className="pointer-events-none fixed left-0 right-0 top-0 z-[49] h-[2px] origin-left"
-          style={{ scaleX: bar, background: "linear-gradient(90deg,#b8862b,#f6dc8c,#b8862b)" }}
+          style={{ scaleX: bar, background: "var(--kg-bar,linear-gradient(90deg,#b8862b,#f6dc8c,#b8862b))" }}
         />
       )}
     </>

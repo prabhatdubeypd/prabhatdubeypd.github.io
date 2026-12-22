@@ -103,13 +103,24 @@ function fit(c, text, maxW, size, weight, fam) {
   return s;
 }
 
-// a rounded, scannable QR: dark modules on cream, a gold spade badge in the middle (error correction H)
+/* the colours of the QR code and the poster: gold for the library, tile pink for Soft Launch */
+const GOLD_LOOK = {
+  ink: "#1b1206", paper: "#fff8e6", badge: ["#fff3bf", "#f0cb62", "#b8862b"], serif: SERIF, weight: 700,
+  sky: ["#3a2e16", "#15110a", "#070504"], small: "#c9972f", name: "#e8c15a", text: "#efe8d6", title: ["#fff3bf", "#f0cb62", "#b8862b", "#f6dc8c"],
+};
+const SOFT_LOOK = {
+  soft: true, ink: "#0e0c0d", paper: "#f6f2ea", badge: ["#f2c230", "#f2c230", "#f2c230"], serif: '"Host Grotesk", "Anek Devanagari", Arial, sans-serif', weight: 400,
+  sky: ["#f1a7b9", "#f1a7b9", "#f1a7b9"], small: "#0e0c0d", name: "#0e0c0d", text: "#0e0c0d", title: ["#0e0c0d", "#0e0c0d", "#0e0c0d", "#0e0c0d"],
+};
+const look = () => (document.documentElement.dataset.design === "softlaunch" ? SOFT_LOOK : GOLD_LOOK);
+
+// a rounded, scannable QR: dark modules on cream, a badge in the middle (error correction H)
 function paintQr(ctx, px, QR, text) {
   const q = QR.create(text, { errorCorrectionLevel: "H" });
   const n = q.modules.size;
   const quiet = 3;
   const m = px / (n + quiet * 2);
-  const FG = "#1b1206", BG = "#fff8e6";
+  const { ink: FG, paper: BG, badge, soft } = look();
   const isFinder = (r, c) => (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
   const mid = n / 2;
   const badgeR = n * 0.11;
@@ -142,9 +153,17 @@ function paintQr(ctx, px, QR, text) {
   // the badge in the middle
   const cx = px / 2, cy = px / 2, br = badgeR * m;
   const g = ctx.createLinearGradient(cx, cy - br, cx, cy + br);
-  g.addColorStop(0, "#fff3bf"); g.addColorStop(0.5, "#f0cb62"); g.addColorStop(1, "#b8862b");
+  badge.forEach((color, i) => g.addColorStop(i / 2, color));
   ctx.fillStyle = FG; ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = g; ctx.lineWidth = m * 0.4; ctx.beginPath(); ctx.arc(cx, cy, br - m * 0.5, 0, Math.PI * 2); ctx.stroke();
+  if (soft) { // the drum
+    ctx.lineWidth = br * 0.16; ctx.lineCap = "round";
+    for (let i = 0; i < 5; i++) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate((i * Math.PI * 2) / 5);
+      ctx.beginPath(); ctx.moveTo(0, -br * 0.18); ctx.quadraticCurveTo(br * 0.32, -br * 0.42, br * 0.62, -br * 0.2); ctx.stroke(); ctx.restore();
+    }
+    return;
+  }
   ctx.fillStyle = g; ctx.font = `700 ${br * 1.25}px ${SERIF}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("♠", cx, cy + br * 0.06);
 }
@@ -155,20 +174,24 @@ async function makePoster(QR, { url, label, owner, S }) {
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
+  const k = look();
+  if (k.soft) await Promise.all([document.fonts.load(`400 40px ${k.serif}`, label), document.fonts.load(`400 40px ${k.serif}`, S.point)]).catch(() => {});
   const bg = x.createRadialGradient(W / 2, 0, 60, W / 2, H * 0.4, H);
-  bg.addColorStop(0, "#3a2e16"); bg.addColorStop(0.55, "#15110a"); bg.addColorStop(1, "#070504");
+  bg.addColorStop(0, k.sky[0]); bg.addColorStop(0.55, k.sky[1]); bg.addColorStop(1, k.sky[2]);
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  x.lineWidth = 6; x.strokeStyle = "#c9972f"; rr(x, 36, 36, W - 72, H - 72, 34); x.stroke();
-  x.lineWidth = 2; x.strokeStyle = "rgba(240,203,98,.35)"; rr(x, 56, 56, W - 112, H - 112, 24); x.stroke();
+  if (!k.soft) {
+    x.lineWidth = 6; x.strokeStyle = "#c9972f"; rr(x, 36, 36, W - 72, H - 72, 34); x.stroke();
+    x.lineWidth = 2; x.strokeStyle = "rgba(240,203,98,.35)"; rr(x, 56, 56, W - 112, H - 112, 24); x.stroke();
+  }
   const gold = (y0, y1) => {
     const q = x.createLinearGradient(0, y0, 0, y1);
-    q.addColorStop(0, "#fff3bf"); q.addColorStop(0.35, "#f0cb62"); q.addColorStop(0.7, "#b8862b"); q.addColorStop(1, "#f6dc8c");
+    [0, 0.35, 0.7, 1].forEach((at, i) => q.addColorStop(at, k.title[i]));
     return q;
   };
   x.textAlign = "center"; x.textBaseline = "alphabetic";
-  x.fillStyle = "#c9972f"; x.font = `600 30px ${MONO}`;
+  x.fillStyle = k.small; x.font = `600 30px ${MONO}`;
   x.fillText(String(S.scanTo).toUpperCase(), W / 2, 170);
-  fit(x, label, W - 200, 86, 700, SERIF);
+  fit(x, label, W - 200, 86, k.weight, k.serif);
   x.fillStyle = gold(200, 300); x.fillText(label, W / 2, 290);
 
   const qs = 700;
@@ -176,17 +199,17 @@ async function makePoster(QR, { url, label, owner, S }) {
   qc.width = qs; qc.height = qs;
   paintQr(qc.getContext("2d"), qs, QR, url);
   x.save();
-  x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 50; x.shadowOffsetY = 24;
-  x.fillStyle = "#fff8e6"; rr(x, (W - qs) / 2, 350, qs, qs, 40); x.fill();
+  x.shadowColor = k.soft ? "rgba(0,0,0,.18)" : "rgba(0,0,0,.6)"; x.shadowBlur = 50; x.shadowOffsetY = 24;
+  x.fillStyle = k.paper; rr(x, (W - qs) / 2, 350, qs, qs, 40); x.fill();
   x.restore();
   x.drawImage(qc, (W - qs) / 2, 350);
 
-  x.fillStyle = "#efe8d6"; fit(x, S.point, W - 200, 46, 700, SERIF);
+  x.fillStyle = k.text; fit(x, S.point, W - 200, 46, k.weight, k.serif);
   x.fillText(S.point, W / 2, 1160);
-  if (owner) { x.fillStyle = "#e8c15a"; x.font = `500 34px ${SANS}`; x.fillText(owner, W / 2, 1215); }
+  if (owner) { x.fillStyle = k.name; x.font = `500 34px ${SANS}`; x.fillText(owner, W / 2, 1215); }
   let host = url;
   try { host = new URL(url).host; } catch { /* keep url */ }
-  x.fillStyle = "#c9972f"; x.font = `500 28px ${MONO}`; x.fillText(host, W / 2, 1268);
+  x.fillStyle = k.small; x.font = `500 28px ${MONO}`; x.fillText(host, W / 2, 1268);
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
 }
@@ -440,7 +463,7 @@ export default function ShareSite() {
       <AnimatePresence>
         {open && (
           <motion.div
-            key="share" role="dialog" aria-modal="true" aria-label={S.title} data-share-modal
+            key="share" role="dialog" aria-modal="true" aria-label={S.title} data-share-modal data-skin="window"
             className="fixed inset-0 z-[85] grid place-items-center overflow-y-auto p-4"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}
           >
@@ -458,13 +481,15 @@ export default function ShareSite() {
                 ✕
               </button>
 
+              <div data-head>
               <h3 className="pr-10 font-serif text-2xl font-bold leading-tight">{S.title}</h3>
               <p className="mt-1 text-xs opacity-65">{S.pick}</p>
+              </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {items.map((it) => (
                   <button key={it.id} type="button" onClick={() => setTarget(it.id)} className={chip(target === it.id)}>
-                    <span>{it.icon}</span>
+                    <span data-emoji>{it.icon}</span>
                     {it.label}
                     {it.id === here && <i className="ml-0.5 h-1.5 w-1.5 rounded-full bg-accent" title={S.here} />}
                   </button>
@@ -496,7 +521,7 @@ export default function ShareSite() {
 
               <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] opacity-60">{S.qr}</p>
               <div className="mt-2 flex flex-col items-center rounded-2xl border border-line bg-ink/5 p-4">
-                <div className="rounded-2xl p-1" style={{ background: "#fff8e6", boxShadow: "0 12px 30px rgba(0,0,0,.25)" }}>
+                <div className="rounded-2xl p-1" style={{ background: look().paper, boxShadow: "0 12px 30px rgba(0,0,0,.25)" }}>
                   <canvas ref={cvRef} width={720} height={720} style={{ width: 208, height: 208, display: "block", borderRadius: 14 }} />
                 </div>
                 {!QR && <p className="mt-2 text-xs opacity-60">…</p>}

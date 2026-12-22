@@ -10,7 +10,6 @@ import Nav from "./Nav";
 import Opening from "./Opening";
 import Projects from "./Projects";
 import Showcase from "./Showcase";
-import useFonts from "./useFonts";
 import "./softlaunch.css";
 
 export default function SoftLaunch() {
@@ -20,7 +19,6 @@ export default function SoftLaunch() {
   const open = useCallback((id, project = null) => { setStart(project); setOpenId(id); }, [setOpenId]);
   const close = useCallback(() => { setStart(null); setOpenId(null); }, [setOpenId]);
 
-  useFonts();
 
   return (
     <div className="sl">

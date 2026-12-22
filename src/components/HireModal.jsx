@@ -194,7 +194,7 @@ export default function HireModal() {
       {open && (
         <motion.div
           key="hire"
-          data-hire-modal
+          data-hire-modal data-skin="window"
           className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -275,6 +275,7 @@ export default function HireModal() {
               </div>
             ) : (
               <form onSubmit={submit} noValidate>
+                <div data-head>
                 {/* switch between the email form and WhatsApp */}
                 {waOn && (
                   <div className="mb-5 mr-10 inline-flex rounded-full border border-line p-1 text-xs">
@@ -296,6 +297,7 @@ export default function HireModal() {
                     ? tr("wa_sub", "Fill this in and WhatsApp opens with your message ready to send.")
                     : tr("hire_sub", "Tell me what you need and I'll get back to you.")}
                 </p>
+                </div>
 
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <div>

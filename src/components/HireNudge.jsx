@@ -163,7 +163,7 @@ export default function HireNudge() {
         {show && (
           <motion.div
             key="nudge"
-            role="status"
+            role="status" data-skin="note"
             className="pointer-events-none fixed inset-x-0 z-[55] flex justify-center px-3"
             style={{ bottom: BOTTOM }}
             initial={{ opacity: 0, y: 40 }}

@@ -1,31 +1,4 @@
-/* Taken from the film: pink tile, sunny yellow, mint enamel, warm paper, near-black ink. */
-html[data-design="softlaunch"] {
-  --sl-ink: #0e0c0d;
-  --sl-ink-2: #1a1718;
-  --sl-cream: #f6f2ea;
-  --sl-sunny: #f2c230;
-  --sl-pink: #f1a7b9;
-  --sl-mint: #9fd8c3;
-  --sl-page: #f6f2ea;
-  --sl-text: #0e0c0d;
-  --sl-soft: #5c5357;
-  --sl-line: color-mix(in srgb, var(--sl-text) 18%, transparent);
-  --sl-sans: "Host Grotesk", "Anek Devanagari", "Helvetica Neue", Arial, sans-serif;
-  --sl-code: "Fragment Mono", "Anek Devanagari", ui-monospace, Consolas, monospace;
-  --sl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* the shared windows (hire form, games, chat...) take the same colours */
-  --c-bg: var(--sl-page) !important;
-  --c-text: var(--sl-text) !important;
-  --c-surface: color-mix(in srgb, var(--sl-page) 94%, var(--sl-text)) !important;
-  --c-line: var(--sl-line) !important;
-  --c-nav: color-mix(in srgb, var(--sl-page) 88%, transparent) !important;
-  --c-btn: var(--sl-text) !important;
-  --c-btn-ink: var(--sl-page) !important;
-  --c-accent: #a8741a !important;
-  scrollbar-gutter: auto;
-}
-html.dark[data-design="softlaunch"] { --sl-page: #0e0c0d; --sl-text: #f6f2ea; --sl-soft: #b9aeb2; --c-accent: #f2c230 !important; }
-
+/* The Soft Launch page itself. Its colours and the shared windows are in shared.css. */
 .sl { font-family: var(--sl-sans); font-weight: 400; color: var(--sl-text); background: var(--sl-page); --gut: clamp(18px, 3.4vw, 56px); }
 .sl ::selection { background: var(--sl-sunny); color: #0e0c0d; }
 .sl :focus-visible { outline: 2px solid var(--sl-focus, currentColor); outline-offset: 3px; }
@@ -174,18 +147,6 @@ html:lang(hi) .sl-manifest { line-height: 1.4; font-size: clamp(1.5rem, min(3.6v
 
 /* snippets keep their own card, in this palette */
 .sl-snippets section { max-width: none; padding-inline: var(--gut); }
-.sl-snippets h2 { font-family: var(--sl-sans); font-weight: 300; font-size: clamp(1.9rem, 3.6vw, 3.6rem); line-height: 1.1; }
-.sl-snippets h3 { font-family: var(--sl-sans); font-weight: 500; }
-.sl-snippets .font-mono { font-family: var(--sl-code); }
-.sl-snippets [data-reveal]:first-of-type > p:first-child { display: none; }
-.sl-snippets .max-w-3xl { background: #1a1718 !important; color: #f6f2ea; box-shadow: none !important; }
-.sl-snippets .max-w-3xl > [aria-hidden] { display: none; }
-.sl-snippets .group { background: #0e0c0d !important; box-shadow: none !important; }
-
-.sl-snippets .flex-wrap button:not([style*="gradient"]) { background: none !important; box-shadow: inset 0 0 0 1.5px var(--sl-line) !important; }
-
-/* the first visit's cookie note sits on the right, clear of the headline */
-@media (min-width: 1000px) { html[data-design="softlaunch"] [aria-label="Cookie consent"] { left: auto; right: 84px; margin: 0; width: min(440px, 40vw); } }
 
 /* one category, full screen */
 .sl-show { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; --sl-page: #0e0c0d; --sl-text: #f6f2ea; --sl-soft: #b9aeb2; }

@@ -65,7 +65,7 @@ export default function PrivacyModal() {
         <motion.div
           className="fixed inset-0 z-[80] grid place-items-center p-4"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          role="dialog" aria-modal="true"
+          role="dialog" aria-modal="true" data-skin="window"
         >
           <div className="fixed inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <motion.div
@@ -83,10 +83,12 @@ export default function PrivacyModal() {
             {!doc && !failed && <p className="text-sm opacity-60">Loading…</p>}
             {doc && (
               <>
+                <div data-head>
                 <h3 className="pr-10 font-serif text-3xl font-bold">{pick(doc.title_en, doc.title_hi)}</h3>
                 <p className="mt-1 text-xs opacity-60">
                   Last updated · {new Date(doc.updated_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
                 </p>
+                </div>
                 <div className="mt-2 overflow-y-auto pr-2">
                   <Body text={pick(doc.body_en, doc.body_hi)} />
                 </div>

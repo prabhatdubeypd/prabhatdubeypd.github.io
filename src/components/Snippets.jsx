@@ -7,7 +7,7 @@ import { copyText, logEvent, useSiteSettings } from "../lib/siteExtras";
 /* ---------- premium look ---------- */
 
 const GOLD =
-  "linear-gradient(180deg,#fff3bf 0%,#f0cb62 30%,#b8862b 58%,#f6dc8c 80%,#c9972f 100%)";
+  "var(--kg-gold,linear-gradient(180deg,#fff3bf 0%,#f0cb62 30%,#b8862b 58%,#f6dc8c 80%,#c9972f 100%))";
 
 const PAGE_SIZE = 1;
 const AUTO_SLIDE_MS = 5000;
@@ -210,7 +210,7 @@ const COLOR = {
   c: "#8c8372",
   s: "#a3d9a5",
   n: "#f2a98a",
-  k: "#f0cb62",
+  k: "var(--kg-hi,#f0cb62)",
 };
 
 function tokens(code, lang) {
@@ -361,12 +361,12 @@ function Card({ sn, pick, S }) {
         stiffness: 280,
         damping: 22,
       }}
-      className="group relative mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-[18px] text-[#efe8d6] sm:rounded-[22px]"
+      className="group relative mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-[18px] text-[var(--kg-fg,#efe8d6)] sm:rounded-[22px]"
       style={{
         background:
-          "linear-gradient(145deg, rgba(31,24,15,.98) 0%, rgba(14,10,7,.99) 100%)",
+          "var(--kg-panel,linear-gradient(145deg, rgba(31,24,15,.98) 0%, rgba(14,10,7,.99) 100%))",
         boxShadow:
-          "0 0 0 1px rgba(240,203,98,.30), 0 24px 60px -28px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.035)",
+          "0 0 0 1px rgb(var(--kg-g,240 203 98) / .30), 0 24px 60px -28px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.035)",
       }}
     >
       {/* premium gold edge */}
@@ -380,7 +380,7 @@ function Card({ sn, pick, S }) {
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full opacity-[0.07] blur-3xl"
-        style={{ background: "#f0cb62" }}
+        style={{ background: "var(--kg-hi,#f0cb62)" }}
       />
 
       <header className="relative flex items-start justify-between gap-2.5 px-3.5 pb-2.5 pt-3.5 sm:gap-3 sm:px-6 sm:pb-3 sm:pt-5">
@@ -388,10 +388,10 @@ function Card({ sn, pick, S }) {
           <span
             className="inline-flex rounded-full px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em]"
             style={{
-              color: "#f0cb62",
-              background: "rgba(240,203,98,.055)",
+              color: "var(--kg-hi,#f0cb62)",
+              background: "rgb(var(--kg-g,240 203 98) / .055)",
               boxShadow:
-                "inset 0 0 0 1px rgba(240,203,98,.42)",
+                "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .42)",
             }}
           >
             {sn.lang}
@@ -412,13 +412,13 @@ function Card({ sn, pick, S }) {
             copied
               ? {
                   background: GOLD,
-                  color: "#3b2506",
+                  color: "var(--kg-gold-ink,#3b2506)",
                 }
               : {
-                  color: "#efe8d6",
-                  background: "rgba(20,14,6,.65)",
+                  color: "var(--kg-fg,#efe8d6)",
+                  background: "var(--kg-pill,rgba(20,14,6,.65))",
                   boxShadow:
-                    "inset 0 0 0 1px rgba(240,203,98,.45)",
+                    "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .45)",
                 }
           }
         >
@@ -495,7 +495,7 @@ function Card({ sn, pick, S }) {
             className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
             style={{
               background:
-                "linear-gradient(to bottom, transparent, #0d0a07)",
+                "linear-gradient(to bottom, transparent, var(--kg-code,#0d0a07))",
             }}
           />
         )}
@@ -506,7 +506,7 @@ function Card({ sn, pick, S }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           className="mx-4 ml-5 mt-1.5 self-start text-[10px] font-semibold transition-opacity hover:opacity-70 sm:mx-5 sm:ml-6 sm:text-[11px]"
-          style={{ color: "#f0cb62" }}
+          style={{ color: "var(--kg-hi,#f0cb62)" }}
         >
           {open ? S.less : S.more}
         </button>
@@ -793,7 +793,7 @@ export default function Snippets() {
       {/* ---------- heading ---------- */}
 
       <div
-        data-reveal
+        data-reveal data-head
         className="max-w-2xl"
       >
         <p
@@ -817,7 +817,7 @@ export default function Snippets() {
       {langs.length > 1 && (
         <div
           data-reveal
-          data-reveal-delay="0.1"
+          data-reveal-delay="0.1" data-filters
           className="mt-5 flex flex-wrap gap-1.5 sm:mt-7 sm:gap-2"
         >
           {["all", ...langs].map((l) => (
@@ -835,14 +835,14 @@ export default function Snippets() {
                 filter === l
                   ? {
                       background: GOLD,
-                      color: "#3b2506",
+                      color: "var(--kg-gold-ink,#3b2506)",
                       boxShadow:
-                        "0 8px 24px -12px rgba(240,203,98,.7)",
+                        "0 8px 24px -12px rgb(var(--kg-g,240 203 98) / .7)",
                     }
                   : {
                       color: "inherit",
                       background:
-                        "rgba(20,14,6,.25)",
+                        "var(--kg-pill,rgba(20,14,6,.25))",
                       boxShadow:
                         "inset 0 0 0 1px rgba(184,134,43,.55)",
                     }
@@ -859,12 +859,13 @@ export default function Snippets() {
       {/* ---------- main premium snippets panel ---------- */}
 
       <div
+        data-tray
         className="relative mx-auto mt-5 max-w-3xl overflow-hidden rounded-[20px] p-2 sm:mt-8 sm:rounded-[28px] sm:p-4"
         style={{
           background:
-            "linear-gradient(145deg, rgba(24,18,11,.82), rgba(8,6,4,.94))",
+            "var(--kg-tray,linear-gradient(145deg, rgba(24,18,11,.82), rgba(8,6,4,.94)))",
           boxShadow:
-            "0 0 0 1px rgba(240,203,98,.13), 0 30px 80px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.025)",
+            "0 0 0 1px rgb(var(--kg-g,240 203 98) / .13), 0 30px 80px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.025)",
         }}
       >
         {/* subtle top highlight */}
@@ -873,7 +874,7 @@ export default function Snippets() {
           className="pointer-events-none absolute left-[10%] right-[10%] top-0 h-px"
           style={{
             background:
-              "linear-gradient(90deg, transparent, rgba(240,203,98,.7), transparent)",
+              "linear-gradient(90deg, transparent, rgb(var(--kg-g,240 203 98) / .7), transparent)",
           }}
         />
 
@@ -956,11 +957,11 @@ export default function Snippets() {
               }}
               className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-semibold sm:gap-2 sm:px-4 sm:text-[11px]"
               style={{
-                color: "#efe8d6",
+                color: "var(--kg-fg,#efe8d6)",
                 background:
-                  "rgba(20,14,6,.6)",
+                  "var(--kg-pill,rgba(20,14,6,.6))",
                 boxShadow:
-                  "inset 0 0 0 1px rgba(240,203,98,.28)",
+                  "inset 0 0 0 1px rgb(var(--kg-g,240 203 98) / .28)",
               }}
               aria-label={S.previous}
             >
@@ -1000,9 +1001,9 @@ export default function Snippets() {
                       active
                         ? {
                             background: GOLD,
-                            color: "#3b2506",
+                            color: "var(--kg-gold-ink,#3b2506)",
                             boxShadow:
-                              "0 8px 24px -12px rgba(240,203,98,.8)",
+                              "0 8px 24px -12px rgb(var(--kg-g,240 203 98) / .8)",
                           }
                         : {
                             color: "#bfb6a5",
@@ -1039,10 +1040,10 @@ export default function Snippets() {
               }}
               className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-2 text-[10px] font-semibold sm:gap-2 sm:px-4 sm:text-[11px]"
               style={{
-                color: "#3b2506",
+                color: "var(--kg-gold-ink,#3b2506)",
                 background: GOLD,
                 boxShadow:
-                  "0 10px 28px -16px rgba(240,203,98,.8)",
+                  "0 10px 28px -16px rgb(var(--kg-g,240 203 98) / .8)",
               }}
               aria-label={S.next}
             >
@@ -1062,9 +1063,9 @@ export default function Snippets() {
               className="h-1.5 w-1.5 rounded-full"
               style={{
                 background:
-                  "#f0cb62",
+                  "var(--kg-hi,#f0cb62)",
                 boxShadow:
-                  "0 0 10px rgba(240,203,98,.7)",
+                  "0 0 10px rgb(var(--kg-g,240 203 98) / .7)",
               }}
             />
 

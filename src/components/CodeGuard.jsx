@@ -62,7 +62,7 @@ export default function CodeGuard() {
   if (!on || !strict || !hidden) return null;
   const v = t("guard_msg");
   return (
-    <div className="fixed inset-0 z-[9999] grid place-items-center bg-bg p-8 text-center text-ink">
+    <div data-skin="window" className="fixed inset-0 z-[9999] grid place-items-center bg-bg p-8 text-center text-ink">
       <p className="max-w-sm font-serif text-2xl font-bold">
         {!v || v === "guard_msg" ? "Please close the developer tools to view this site." : v}
       </p>
