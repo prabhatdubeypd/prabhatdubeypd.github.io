@@ -1,98 +1,158 @@
-import { Component, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import { useEffect, useRef, useState } from "react";
 import { ago, country, sourceOf, time } from "./stats";
 
 /* The observatory's dome, showing real visits. Each star is one visit from the last 7 days:
-   around the dome by hour of the day, higher the longer they stayed. Live visitors pulse. */
+   around the dome by hour of the day, higher the longer they stayed. Live visitors pulse.
+   Plain 2D canvas on purpose: it also draws where the browser has no 3D graphics (WebGL). */
 const R = 4.5;
 const COLOURS = { phone: "#ff6a5c", tablet: "#ffb547", desktop: "#8fb8ff" };
-const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) / 4294967296;
+const LIVE = "#62d394";
+const TAU = Math.PI * 2;
+const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) / 4294967296;
 const onDome = (alt, az, r = R) => [Math.sin(az) * Math.cos(alt) * r, Math.sin(alt) * r, -Math.cos(az) * Math.cos(alt) * r];
 
-function Dust() {
-  const geo = useMemo(() => {
-    const p = [];
-    for (let i = 0; i < 900; i++) p.push(...onDome(Math.asin((i * 0.618) % 1), i * 2.399, R + 0.05));
-    return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  }, []);
-  return <points geometry={geo}><pointsMaterial size={0.022} color="#cfd8ff" transparent opacity={0.4} depthWrite={false} /></points>;
-}
+const DUST = Array.from({ length: 700 }, (_, i) => onDome(Math.asin((i * 0.618) % 1), i * 2.399));
+const RINGS = [Math.PI / 6, Math.PI / 3].map((alt) => Array.from({ length: 73 }, (_, i) => onDome(alt, (i / 72) * TAU)));
+const RIBS = Array.from({ length: 12 }, (_, k) => Array.from({ length: 17 }, (_, i) => onDome((i / 16) * (Math.PI / 2), (k * Math.PI) / 6)));
 
-function Grid() {
-  const geo = useMemo(() => {
-    const p = [];
-    const arc = (n, f) => { for (let i = 0; i < n; i++) p.push(...f(i / n), ...f((i + 1) / n)); };
-    for (const alt of [0, Math.PI / 6, Math.PI / 3]) arc(96, (t) => onDome(alt, t * Math.PI * 2));
-    for (let k = 0; k < 12; k++) arc(20, (t) => onDome((t * Math.PI) / 2, (k * Math.PI) / 6));
-    return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  }, []);
-  return <lineSegments geometry={geo}><lineBasicMaterial color="#ff6a5c" transparent opacity={0.16} depthWrite={false} /></lineSegments>;
-}
-
-const SHELL = {
-  uniforms: {},
-  vertexShader: "varying vec3 n; varying vec3 w; void main(){ n=normalize(position); vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }",
-  fragmentShader: "varying vec3 n; varying vec3 w; void main(){ float f=pow(1.-abs(dot(n,normalize(cameraPosition-w))),2.6); vec3 c=vec3(.62,.7,1.)*f*.42+vec3(1.,.25,.14)*pow(1.-n.y,4.)*.16; gl_FragColor=vec4(c,clamp(f*.5+.05,0.,1.)); }",
-  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+const starOf = (v) => {
+  const d = new Date(v.started_at);
+  const stay = Math.sqrt(Math.min(1, (v.active_secs || 0) / 600));
+  return { v, live: Date.now() - new Date(v.last_at) < 120e3, p: onDome(0.1 + stay * 1.2, ((d.getHours() + d.getMinutes() / 60) / 24) * TAU + (hash(v.id) - 0.5) * 0.12) };
 };
 
-function Star({ v, on, setOver, onOpen }) {
-  const mesh = useRef(null);
-  const live = Date.now() - new Date(v.last_at) < 120e3;
-  const pos = useMemo(() => {
-    const d = new Date(v.started_at);
-    const stay = Math.sqrt(Math.min(1, v.active_secs / 600));
-    return onDome(0.1 + stay * 1.2, ((d.getHours() + d.getMinutes() / 60) / 24) * Math.PI * 2 + (hash(v.id) - 0.5) * 0.12);
-  }, [v.id, v.started_at, v.active_secs]);
-  useFrame(({ clock }) => {
-    const k = (on ? 1.9 : 1) * (live ? 1.5 + Math.sin(clock.elapsedTime * 4) * 0.45 : 1);
-    mesh.current?.scale.setScalar(k);
-  });
-  return (
-    <group position={pos}>
-      <mesh ref={mesh}><sphereGeometry args={[0.055, 12, 8]} /><meshBasicMaterial color={live ? "#62d394" : COLOURS[v.device]} toneMapped={false} /></mesh>
-      <mesh onPointerOver={(e) => { e.stopPropagation(); setOver(v); }} onPointerOut={() => setOver(null)} onClick={(e) => { e.stopPropagation(); onOpen(v); }}>
-        <sphereGeometry args={[0.2, 8, 6]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function Dome({ children, held }) {
-  const g = useRef(null);
-  const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  useFrame((_, dt) => { if (!held && !still) g.current.rotation.y += Math.min(dt, 0.1) * 0.05; });
-  return <group ref={g}>{children}</group>;
-}
-
-class Quiet extends Component {
-  state = { bad: false };
-  static getDerivedStateFromError() { return { bad: true }; }
-  render() { return this.state.bad ? null : this.props.children; } // no WebGL: the rest of the page still works
+/** A fixed camera in front of the dome, a little above it, looking slightly down. */
+const EYE = [0, 5.6, 13];
+const LEN = Math.hypot(3.9, 13);
+const DOWN = 3.9 / LEN;
+const FAR = 13 / LEN;
+function camera(w, h) {
+  const focal = Math.min(h * 1.5, w * 1.25);
+  const mid = h * 0.485; // leaves room for the legend under the rim
+  return ([x, y, z]) => {
+    const dy = y - EYE[1];
+    const dz = z - EYE[2];
+    const depth = -dy * DOWN - dz * FAR;
+    return [w / 2 + (x / depth) * focal, mid - ((dy * FAR - dz * DOWN) / depth) * focal, focal / depth, depth];
+  };
 }
 
 export default function Sky({ visits, onOpen }) {
+  const canvas = useRef(null);
+  const stars = useRef([]);
+  const overRef = useRef(null);
   const [over, setOver] = useState(null);
+
+  useEffect(() => { stars.current = visits.slice(0, 250).map(starOf); }, [visits]);
+
+  useEffect(() => {
+    const c = canvas.current;
+    const ctx = c.getContext("2d");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let turn = 0;
+    let last = 0;
+    let mouse = null;
+
+    const draw = (now) => {
+      raf = requestAnimationFrame(draw);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (!still && !overRef.current) turn += dt * 0.05;
+      const cos = Math.cos(turn);
+      const sin = Math.sin(turn);
+      const see = camera(w, h);
+      const spin = ([x, y, z]) => see([x * cos + z * sin, y, z * cos - x * sin]);
+      const trace = (points) => points.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+
+      // the glass: faint in the middle, brighter towards its edge
+      const [cx, cy, , depth] = see([0, 0, 0]);
+      const radius = (see([0, 0, 0])[2] * depth * R) / Math.sqrt(depth * depth - R * R);
+      const glass = ctx.createRadialGradient(cx, cy, radius * 0.6, cx, cy, radius);
+      glass.addColorStop(0, "rgba(150,170,255,0.015)");
+      glass.addColorStop(0.8, "rgba(150,170,255,0.09)");
+      glass.addColorStop(1, "rgba(170,185,255,0.3)");
+      ctx.fillStyle = glass;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, 0);
+      const foot = see([0, 0, 2])[1]; // down to where the floor is widest
+      ctx.lineTo(cx + radius, foot);
+      ctx.lineTo(cx - radius, foot);
+      ctx.fill();
+
+      // the floor and its red rim
+      const rim = Array.from({ length: 97 }, (_, i) => see(onDome(0, (i / 96) * TAU, R + 0.04)));
+      ctx.beginPath();
+      trace(rim);
+      ctx.fillStyle = "#0a0607";
+      ctx.fill();
+      ctx.strokeStyle = "#ff3b30";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,106,92,0.17)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      RINGS.forEach((l) => trace(l.map(see)));
+      RIBS.forEach((l) => trace(l.map(spin)));
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(207,216,255,0.36)";
+      for (const p of DUST) { const [x, y] = spin(p); ctx.fillRect(x, y, 1, 1); }
+
+      let near = null;
+      let best = 16;
+      const shown = stars.current.map((s) => {
+        const at = spin(s.p);
+        if (mouse) {
+          const d = Math.hypot(at[0] - mouse[0], at[1] - mouse[1]);
+          if (d < best) { best = d; near = s.v; }
+        }
+        return [s, at];
+      }).sort((a, b) => b[1][3] - a[1][3]);
+      if (near?.id !== overRef.current?.id) { overRef.current = near; setOver(near); }
+      for (const [{ v, live }, [x, y, scale]] of shown) {
+        const r = Math.max(2.4, scale * 0.055) * (near?.id === v.id ? 1.8 : 1) * (live && !still ? 1.4 + Math.sin(now / 250) * 0.4 : 1);
+        ctx.fillStyle = live ? LIVE : COLOURS[v.device] || COLOURS.desktop;
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    const move = (e) => { mouse = [e.offsetX, e.offsetY]; };
+    const leave = () => { mouse = null; };
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerdown", move);
+    c.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      c.removeEventListener("pointermove", move);
+      c.removeEventListener("pointerdown", move);
+      c.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   return (
     <div className="relative h-full min-h-[320px]" style={{ cursor: over ? "pointer" : "default" }}>
-      <Quiet>
-        <Canvas camera={{ position: [0, 5.6, 13], fov: 34 }} dpr={[1, 1.75]} onCreated={({ camera }) => camera.lookAt(0, 1.7, 0)} gl={{ alpha: true }} style={{ position: "absolute", inset: 0 }}>
-          <Dome held={!!over}>
-            <Dust /><Grid />
-            <mesh><sphereGeometry args={[R, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2]} /><shaderMaterial args={[SHELL]} /></mesh>
-            {visits.slice(0, 250).map((v) => <Star key={v.id} v={v} on={over?.id === v.id} setOver={setOver} onOpen={onOpen} />)}
-          </Dome>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}><circleGeometry args={[R, 64]} /><meshBasicMaterial color="#0d0809" /></mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[R + 0.02, R + 0.07, 96]} /><meshBasicMaterial color="#ff3b30" toneMapped={false} /></mesh>
-        </Canvas>
-      </Quiet>
+      <canvas ref={canvas} className="absolute inset-0 h-full w-full" role="img" aria-label={`${visits.length} visits in the last 7 days, shown as stars on a dome`} onClick={() => overRef.current && onOpen(overRef.current)} />
       <div className="pointer-events-none absolute left-1 top-0">
         <h2 className="nc-label">Last 7 days</h2>
-        <p className="mt-1 max-w-[16rem] text-[12.5px]" style={{ color: "var(--soft)" }}>Each star is a visit. Around by time of day, higher the longer they stayed.</p>
+        <p className="mt-1 max-w-[16rem] text-[12.5px]" style={{ color: "var(--soft)" }}>{visits.length ? "Each star is a visit. Around by time of day, higher the longer they stayed." : "No visits yet. Each new visit adds a star here."}</p>
       </div>
       <div className="pointer-events-none absolute bottom-0 left-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px]" style={{ color: "var(--soft)" }}>
-        {[["Desktop", COLOURS.desktop], ["Phone", COLOURS.phone], ["Tablet", COLOURS.tablet], ["Here now", "#62d394"]].map(([n, c]) => <span key={n} className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ background: c }} />{n}</span>)}
+        {[["Desktop", COLOURS.desktop], ["Phone", COLOURS.phone], ["Tablet", COLOURS.tablet], ["Here now", LIVE]].map(([n, c]) => <span key={n} className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ background: c }} />{n}</span>)}
       </div>
       {over && (
         <div className="nc-tip right-1 top-0">

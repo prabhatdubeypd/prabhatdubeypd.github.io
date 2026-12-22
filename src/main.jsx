@@ -7,6 +7,8 @@ import { DataProvider } from "./context/DataContext.jsx";
 import { initAnalytics } from "./lib/analytics";
 import { initCal } from "./lib/cal";
 import { isPreview } from "./lib/preview";
+import { initOffline } from "./lib/offline";
+import { initOutbox } from "./lib/outbox";
 import { initPwa } from "./lib/pwa";
 
 const root = createRoot(document.getElementById("root"));
@@ -25,6 +27,8 @@ if (isAdmin) {
     initAnalytics();
     initCal();
     initPwa();
+    initOffline();
+    initOutbox();
   }
   root.render(
     <StrictMode>

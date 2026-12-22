@@ -6,6 +6,8 @@ const NAV = 56; // navbar height
 export function scrollToRoom() {
   const el = document.getElementById("room") || document.getElementById("projects");
   if (!el) return;
+  // designs without the room of books glide there like every other link
+  if (el.id !== "room") { window.dispatchEvent(new CustomEvent("kg-scroll", { detail: "projects" })); return; }
   const r = el.getBoundingClientRect();
   const avail = window.innerHeight - NAV;
   const y = window.scrollY + r.top;

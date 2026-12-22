@@ -19,20 +19,22 @@ export const SITE_DEFAULTS = {
   snippets_sub_hi: "छोटे कोड जो मैं अक्सर इस्तेमाल करता हूँ। कॉपी करें और अपनाएँ।",
 };
 
+const withDefaults = (data) => {
+  const s = { ...SITE_DEFAULTS };
+  for (const k of Object.keys(SITE_DEFAULTS)) if (data?.[k] != null) s[k] = data[k];
+  return s;
+};
+/** Reads the settings again, past the copy kept below. null when they cannot be reached. */
+export const readSiteSettings = () => supabase
+  .from("site_settings").select("*").eq("id", 1).maybeSingle()
+  .then(({ data, error }) => (error || !data ? null : withDefaults(data)), () => null);
+
 let cache = null;
 let pending = null;
 export function loadSiteSettings() {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
-    pending = supabase
-      .from("site_settings").select("*").eq("id", 1).maybeSingle()
-      .then(({ data, error }) => {
-        const s = { ...SITE_DEFAULTS };
-        if (!error && data) for (const k of Object.keys(SITE_DEFAULTS)) if (data[k] != null) s[k] = data[k];
-        cache = s;
-        return s;
-      })
-      .catch(() => { cache = SITE_DEFAULTS; return SITE_DEFAULTS; });
+    pending = readSiteSettings().then((s) => { cache = s || SITE_DEFAULTS; return cache; });
   }
   return pending;
 }

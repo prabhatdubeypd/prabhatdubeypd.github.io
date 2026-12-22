@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { DESIGNS } from "../designs/registry";
-import { FIELDS } from "../designs/murasaki/copy";
+import { FIELDS as murasaki } from "../designs/murasaki/copy";
+import { FIELDS as softlaunch } from "../designs/softlaunch/copy";
 import { useContent } from "./content";
 import Preview from "./Preview";
 import { Panel, Seg, Switch } from "./ui";
 
-const OPTIONS = { murasaki: FIELDS }; // designs with wording or switches of their own
+const OPTIONS = { murasaki, softlaunch }; // designs with wording or switches of their own
 
 export default function Designs() {
   const { draft, saved, set, tables } = useContent();

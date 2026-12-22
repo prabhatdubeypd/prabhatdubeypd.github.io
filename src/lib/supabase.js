@@ -1,8 +1,21 @@
 import { createClient } from "@supabase/supabase-js";
 import { isPreview, previewFetch } from "./preview";
 
+// On a first visit the offline helper is not running yet, so what the page reads is saved from here (see offline.js).
+async function savingFetch(input, init) {
+  const reads = !init?.method || init.method === "GET";
+  // asked before the request: the helper may take over while it runs, and then nobody would save this one
+  const mine = reads && import.meta.env.PROD && "caches" in window && !navigator.serviceWorker?.controller;
+  const res = await fetch(input, init);
+  if (mine && res.ok) {
+    const copy = res.clone();
+    caches.open("data-v3").then((c) => c.put(String(input), copy)).catch(() => {});
+  }
+  return res;
+}
+
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
-  isPreview ? { global: { fetch: previewFetch } } : undefined
+  { global: { fetch: isPreview ? previewFetch : savingFetch } }
 );

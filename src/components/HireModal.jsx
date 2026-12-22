@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
 import { useData } from "../context/DataContext";
-import { supabase } from "../lib/supabase";
+import { sendInquiry } from "../lib/outbox";
 import { tx } from "../lib/i18n";
 import { track } from "../lib/analytics";
 import useWhatsApp from "../lib/useWhatsApp";
@@ -54,6 +54,7 @@ export default function HireModal() {
       setBad(false);
       setAuto(!!e.detail?.auto);
       setMode("form");
+      if (e.detail?.topic) setF((s) => ({ ...s, topic: e.detail.topic })); // the visitor already picked a kind of work
       setOpen(true);
     };
     const w = () => {
@@ -151,7 +152,7 @@ export default function HireModal() {
     try { last = Number(localStorage.getItem("hire_last") || 0); } catch { /* ignore */ }
     if (Date.now() - last < 30000) { setStatus("error"); return; }
     setStatus("sending");
-    const { error } = await supabase.from("inquiries").insert({
+    const result = await sendInquiry({
       name,
       email,
       topic: f.topic || null,
@@ -160,10 +161,10 @@ export default function HireModal() {
       message,
       lang,
     });
-    if (error) { setStatus("error"); track("hire_error"); return; }
+    if (result === "failed") { setStatus("error"); track("hire_error"); return; }
     track("hire_submit", { topic: f.topic || "none", budget: f.budget || "none", deadline: f.deadline || "none" });
     try { localStorage.setItem("hire_last", String(Date.now())); } catch { /* ignore */ }
-    setStatus("done");
+    setStatus(result === "waiting" ? "waiting" : "done");
     setF(EMPTY);
   };
 
@@ -185,7 +186,7 @@ export default function HireModal() {
   const tab = (on) =>
     `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium transition ${on ? "bg-btn text-btn-ink" : "opacity-70 hover:opacity-100"}`;
 
-  const finished = status === "done" || status === "wa_done";
+  const finished = status === "done" || status === "waiting" || status === "wa_done";
   const isWaDone = status === "wa_done";
 
   return createPortal(
@@ -238,12 +239,16 @@ export default function HireModal() {
                   />
                 </motion.svg>
                 <h3 className="mt-5 font-serif text-3xl font-bold">
-                  {isWaDone
+                  {status === "waiting"
+                    ? L("Saved. Waiting for internet", "सेव हो गया। इंटरनेट का इंतज़ार है")
+                    : isWaDone
                     ? tr("wa_done_title", "WhatsApp is opening")
                     : tr("hire_thanks_title", L("Message sent", "संदेश भेज दिया"))}
                 </h3>
                 <p className="mx-auto mt-3 max-w-sm text-sm opacity-70">
-                  {isWaDone
+                  {status === "waiting"
+                    ? L("You are offline right now. Your message is kept on this device and will be sent by itself once you are back online and this site is open.", "आप अभी ऑफ़लाइन हैं। आपका संदेश इस डिवाइस पर सुरक्षित है और इंटरनेट आने पर, साइट खुली होने पर, अपने आप चला जाएगा।")
+                    : isWaDone
                     ? tr("wa_done_body", "Press send in WhatsApp to deliver your message to me.")
                     : tr("hire_thanks_body", L("Got it! I'll reply to your email within a day.", "मिल गया! मैं एक दिन के भीतर आपके ईमेल पर जवाब दूँगा।"))}
                 </p>

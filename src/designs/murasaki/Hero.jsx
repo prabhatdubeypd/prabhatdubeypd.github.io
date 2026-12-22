@@ -4,7 +4,7 @@ import { useSettings } from "../../context/SettingsContext";
 import { tx } from "../../lib/i18n";
 import { useCopy } from "./copy";
 import InkFilm from "./InkFilm";
-import { easeOutCubic, onFrame, pinProgress, range, useReducedMotion } from "./motion";
+import { easeOutCubic, onFrame, pinProgress, range, useReducedMotion } from "../motion";
 import Seal from "./Seal";
 
 /** On load the brush starts by itself, up to this share of the film. */
@@ -43,15 +43,20 @@ export default function Hero() {
 
   useEffect(() => {
     let start = 0;
+    let lastP;
+    let lastFilm;
     return onFrame((time) => {
       if (!root.current) return;
       if (!start) start = time;
-      const { p, rect } = pinProgress(root.current);
-      if (rect.bottom < 0) return;
+      const { p, bottom } = pinProgress(root.current);
+      if (bottom < 0) return;
       const intro = reduced ? INTRO_TO : easeOutCubic(Math.min(1, (time - start) / INTRO_MS)) * INTRO_TO;
       const film = Math.max(intro, range(p, 0, 0.82));
       progress.current = film;
-      veil.current.style.opacity = 0.25 + range(film, 0.55, 0.95) * 0.6;
+      if (p === lastP && film === lastFilm) return;
+      lastP = p;
+      lastFilm = film;
+      veil.current.style.opacity = 0.3 + range(film, 0.35, 0.75) * 0.65;
       cue.current.style.opacity = 1 - range(p, 0, 0.05);
       // as the pin releases, the name lifts a little ahead of the painting
       text.current.style.transform = `translate3d(0, ${-range(p, 0.9, 1) * 6}vh, 0)`;

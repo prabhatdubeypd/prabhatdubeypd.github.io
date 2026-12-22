@@ -4,7 +4,7 @@ import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
 import { prefetchGames } from "../../lib/games";
 import { tx } from "../../lib/i18n";
-import { onFrame } from "./motion";
+import { boxOf, onFrame, view } from "../motion";
 
 /** Quiet top bar. Turns to paper-on-dusk once the contact sheet is under it. */
 export default function Nav() {
@@ -17,9 +17,12 @@ export default function Nav() {
     const el = bar.current;
     const contact = document.getElementById("contact");
     if (!el || !contact) return;
-    const dark = String(contact.getBoundingClientRect().top < 40);
-    const solid = String(window.scrollY > 60);
+    const top = boxOf(contact).top - view.y;
+    const dark = String(top < 40);
+    const away = String(top < -24 && !el.contains(document.activeElement)); // the sheet is taller than the screen: leave it all the room
+    const solid = String(view.y > 60);
     if (el.dataset.dark !== dark) el.dataset.dark = dark;
+    if (el.dataset.away !== away) el.dataset.away = away;
     if (el.dataset.solid !== solid) el.dataset.solid = solid;
   }), []);
 

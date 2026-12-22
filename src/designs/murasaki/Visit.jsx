@@ -4,7 +4,7 @@ import { useSettings } from "../../context/SettingsContext";
 import { tx } from "../../lib/i18n";
 import useSocials from "../../lib/useSocials";
 import useWhatsApp from "../../lib/useWhatsApp";
-import { useReveals } from "./motion";
+import { useReveals } from "../motion";
 import Seal from "./Seal";
 
 const fire = (name) => () => window.dispatchEvent(new CustomEvent(name));
@@ -24,21 +24,21 @@ export default function Visit() {
 
   return (
     <footer ref={ref} id="contact" data-scroll-offset="0" className="mk-visit">
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-[16vh] text-center">
+      <div className="mk-visit-main">
         <p data-ink className="mk-label">{t("available")}</p>
-        <h2 data-ink className="mk-title mt-6 max-w-[22ch]" style={{ "--d": "150ms" }}>{t("cta_title")}</h2>
-        <p data-ink className="mk-dim mt-6 max-w-xl text-lg italic" style={{ "--d": "300ms" }}>{t("cta_body")}</p>
-        <div data-ink className="mt-10 flex flex-wrap justify-center gap-3" style={{ "--d": "450ms" }}>
+        <h2 data-ink className="mk-title max-w-[22ch]" style={{ "--d": "150ms" }}>{t("cta_title")}</h2>
+        <p data-ink className="mk-dim max-w-xl text-lg italic" style={{ "--d": "300ms" }}>{t("cta_body")}</p>
+        <div data-ink className="is-far flex flex-wrap justify-center gap-3" style={{ "--d": "450ms" }}>
           <button type="button" className="mk-pill is-ink" onClick={fire("open-hire")}>{t("hire")}</button>
           <button type="button" className="mk-pill" data-book-call>{tr("book_call", "Book a call")}</button>
           {wa.number && <button type="button" className="mk-pill" onClick={fire("open-whatsapp")}>{tr("wa_label", "WhatsApp")}</button>}
         </div>
-        <div data-ink className="mk-visit-links mt-14" style={{ "--d": "560ms" }}>
+        <div data-ink className="mk-visit-links is-far" style={{ "--d": "560ms" }}>
           <a className="mk-link" href={`mailto:${profile.email}`}>{profile.email}</a>
           {social.map((l) => <a key={l.url} className="mk-link" href={l.url} target="_blank" rel="noreferrer">{tx(l.label, lang)}</a>)}
           {resume && <a className="mk-link" data-track="resume_download" href={resume} target="_blank" rel="noreferrer">{tr("resume", "Download résumé")}</a>}
         </div>
-        <InstallApp className="mt-8" />
+        <InstallApp />
       </div>
       <div className="mk-visit-foot mk-dim">
         <span>© {new Date().getFullYear()} {tx(profile.name, lang)} · {tx(profile.location, lang)}</span>

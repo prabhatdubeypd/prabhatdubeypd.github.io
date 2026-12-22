@@ -62,6 +62,8 @@ export function initCal() {
     const el = e.target?.closest?.("[data-book-call]");
     if (!el) return;
     e.preventDefault();
+    // the calendar needs the internet; a message can be written now and goes out later
+    if (!navigator.onLine) { window.dispatchEvent(new CustomEvent("open-hire")); return; }
     openCal();
   });
 }

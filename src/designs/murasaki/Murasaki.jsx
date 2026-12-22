@@ -1,41 +1,23 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import GamesLoader from "../../components/GamesLoader";
 import KingCard from "../../components/KingCard";
 import Snippets from "../../components/Snippets";
 import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
+import useCategory from "../useCategory";
 import { useCopy } from "./copy";
 import Hero from "./Hero";
 import Nav from "./Nav";
-import Petals from "./Petals";
+import Petals, { Grain } from "./Petals";
 import { About, Heron, Story, Work } from "./Sections";
 import Visit from "./Visit";
 import "./murasaki.css";
 
-const BookReader = lazy(() => import("../../components/BookReader"));
+const loadReader = () => import("../../components/BookReader");
+const BookReader = lazy(loadReader);
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Shippori+Mincho:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap";
-
-/** Opens and closes a category. Speaks the same events as the Classic library of books. */
-function useCategory() {
-  const [id, setId] = useState(null);
-  useEffect(() => {
-    const open = (e) => setId(e.detail ?? null);
-    const leave = () => { if (window.location.hash !== "#projects") setId(null); };
-    window.addEventListener("open-book", open);
-    window.addEventListener("hashchange", leave);
-    return () => { window.removeEventListener("open-book", open); window.removeEventListener("hashchange", leave); };
-  }, []);
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent("book-active", { detail: id }));
-    if (id == null) return undefined;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = before; };
-  }, [id]);
-  return [id, setId];
-}
 
 export default function Murasaki() {
   const { lang } = useSettings();
@@ -48,6 +30,12 @@ export default function Murasaki() {
   useEffect(() => {
     if (document.querySelector(`link[href="${FONTS}"]`)) return;
     document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: FONTS }));
+  }, []);
+
+  // fetched while the page is idle, so a category opens at once
+  useEffect(() => {
+    const id = setTimeout(() => loadReader().catch(() => {}), 4000);
+    return () => clearTimeout(id);
   }, []);
 
   return (
@@ -63,10 +51,10 @@ export default function Murasaki() {
       </main>
       <Visit />
       {copy.petals && <Petals />}
-      {copy.grain && <div className="mk-grain" aria-hidden="true" />}
+      {copy.grain && <Grain />}
       <KingCard />
       <GamesLoader />
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="mk-opening" role="status" aria-label="Loading"><i /><i /><i /></div>}>
         <AnimatePresence>
           {index >= 0 && (
             <BookReader key={openId} c={categories[index]} index={index + 1} list={projects.filter((p) => p.categories.includes(openId))} lang={lang} start={0} anim back={copy.back} onClose={close} />

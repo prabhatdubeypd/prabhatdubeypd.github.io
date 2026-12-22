@@ -1,18 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { ChartNoAxesCombined, ExternalLink, Eye, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, SlidersHorizontal } from "lucide-react";
+import { ChartNoAxesCombined, Construction, ExternalLink, Eye, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, SlidersHorizontal } from "lucide-react";
 import "./admin.css";
+import { soonState } from "../lib/backSoon";
 import { db } from "./api";
 import { ContentProvider, useContent } from "./content";
 import Designs from "./Designs";
 import Editor from "./Editor";
 import { Files, Inbox, Overview, Settings } from "./Pages";
+import Soon from "./Soon";
 import { Switch } from "./ui";
 
 const Analytics = lazy(() => import("./Analytics"));
 const FONTS = "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap";
 const PAGES = [
   ["overview", "Overview", LayoutDashboard], ["analytics", "Analytics", ChartNoAxesCombined], ["editor", "Site editor", PencilLine],
-  ["designs", "Designs", Palette], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["settings", "Settings", SlidersHorizontal],
+  ["designs", "Designs", Palette], ["soon", "Back soon", Construction], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["settings", "Settings", SlidersHorizontal],
 ];
 
 const Logo = () => (
@@ -34,6 +36,8 @@ function Console({ night, setNight }) {
   const [inbox, setInbox] = useState([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 15e3); return () => clearInterval(id); }, []);
   const { dirty, save, discard, saved } = useContent();
 
   const say = useCallback((text) => setNote(String(text)), []);
@@ -52,9 +56,11 @@ function Console({ night, setNight }) {
   const doSave = async () => {
     setBusy(true);
     const bad = await save();
+    setNow(Date.now());
     setBusy(false);
     say(bad.length ? `Not everything was saved. ${bad.join(" ")}` : "Saved. The site is updated.");
   };
+  const closed = soonState(saved.site_settings[0].design_options?.maintenance || {}, now) === "soon";
   const fresh = inbox.filter((m) => !m.seen).length;
 
   return (
@@ -62,6 +68,7 @@ function Console({ night, setNight }) {
       <header className="nc-top">
         <Logo /><b className="text-[17px] tracking-tight">{saved.profile[0]?.name_en || "Site"}</b>
         <div className="ml-auto flex items-center gap-2">
+          {closed && <button type="button" className="nc-chip" style={{ color: "var(--amber)" }} onClick={() => go("soon")}><Construction size={14} />Site closed</button>}
           <Clock />
           <span className="nc-chip nc-wide" style={{ paddingRight: 7 }}><Eye size={15} />Night vision<Switch name="Night vision (N)" on={night} set={setNight} /></span>
           <a className="nc-chip" href="/" target="_blank" rel="noreferrer"><ExternalLink size={14} />Open site</a>
@@ -81,6 +88,7 @@ function Console({ night, setNight }) {
           {page === "analytics" && <Suspense fallback={null}><Analytics key={visit} current={saved.site_settings[0].design || "classic"} open={visit} /></Suspense>}
           {page === "editor" && <Editor />}
           {page === "designs" && <Designs />}
+          {page === "soon" && <Soon />}
           {page === "inbox" && <Inbox inbox={inbox} reload={readInbox} say={say} />}
           {page === "files" && <Files say={say} />}
           {page === "settings" && <Settings />}

@@ -5,7 +5,8 @@ import { tx } from "../../lib/i18n";
 import { useCopy } from "./copy";
 import { InkColumn } from "./Hero";
 import InkFilm, { frameUrl } from "./InkFilm";
-import { onFrame, pinProgress, range, useReveals } from "./motion";
+import { boxOf, onFrame, pinProgress, range, useReveals, view } from "../motion";
+import Picture from "./Picture";
 import Seal from "./Seal";
 
 const delay = (ms) => ({ "--d": `${ms}ms` });
@@ -18,7 +19,7 @@ export function About() {
   const copy = useCopy();
   return (
     <section ref={ref} id="about" className="mk-about">
-      {profile.photo && <div data-ink><img src={profile.photo} alt={tx(profile.name, lang)} className="mk-portrait" loading="lazy" decoding="async" /></div>}
+      {profile.photo && <div data-ink><Picture src={profile.photo} alt={tx(profile.name, lang)} className="mk-portrait" /></div>}
       <div>
         <p data-ink className="mk-kicker mb-8">{copy.about_kicker}</p>
         {roles.map((r, i) => (
@@ -41,18 +42,20 @@ export function Story() {
   const [step, setStep] = useState(0);
   const n = timeline.length;
 
-  useEffect(() => onFrame(() => {
+  useEffect(() => { let lastP; let lastStep; return onFrame(() => {
     if (!root.current) return;
-    const { p, rect, vh } = pinProgress(root.current);
-    if (rect.bottom < 0 || rect.top > vh) return;
+    const { p, top, bottom, vh } = pinProgress(root.current);
+    if (bottom < 0 || top > vh || p === lastP) return;
+    lastP = p;
     progress.current = range(p, 0.02, 0.86);
     ghost.current.style.transform = `translate3d(0, ${(0.5 - p) * 14}vh, 0)`;
     ghost.current.style.opacity = 0.12 * range(p, 0, 0.15);
     const c = range(p, 0.06, 0.16);
     card.current.style.opacity = c;
     card.current.style.transform = `translate3d(0, ${(1 - c) * 24}px, 0)`;
-    setStep(Math.min(n - 1, Math.floor(range(p, 0.12, 0.98) * n)));
-  }), [n]);
+    const now = Math.min(n - 1, Math.floor(range(p, 0.12, 0.98) * n));
+    if (now !== lastStep) setStep(lastStep = now);
+  }); }, [n]);
 
   if (!n) return null;
   const it = timeline[Math.min(step, n - 1)];
@@ -60,8 +63,8 @@ export function Story() {
   return (
     <section ref={root} id="story" data-scroll-offset="0" className="mk-pin" style={{ height: `${Math.max(400, 160 + n * 90)}vh` }}>
       <div className="mk-stage">
-        <div ref={ghost} className="mk-ghost" aria-hidden="true">{it.year}</div>
         <InkFilm film="wind" progress={progress} focusY={0.6} label="Wind strips violet petals from an old wisteria while a woman with a paper umbrella is painted in beneath it" />
+        <div ref={ghost} className="mk-ghost" aria-hidden="true">{it.year}</div>
         <InkColumn />
         <div ref={card} className="mk-card" data-lenis-prevent>
           <div key={it.id}>
@@ -93,11 +96,13 @@ export function Work({ onOpen }) {
   const copy = useCopy();
 
   useEffect(() => onFrame(() => {
-    const vh = window.innerHeight;
+    const { y, vh } = view;
     for (const [el, rate] of layers.current) {
-      const r = el.parentElement.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) continue;
-      el.style.transform = `translate3d(0, ${((r.top + r.height / 2 - vh / 2) / vh) * rate * 60}px, 0)`;
+      const b = boxOf(el.parentElement);
+      const top = b.top - y;
+      if (top + b.height < -vh / 2 || top > vh * 1.5) continue;
+      const shift = (((top + b.height / 2 - vh / 2) / vh) * rate * 60).toFixed(1);
+      if (el.shift !== shift) el.style.transform = `translate3d(0, ${(el.shift = shift)}px, 0)`;
     }
   }), []);
   const layer = (rate) => (el) => {
@@ -122,7 +127,7 @@ export function Work({ onOpen }) {
               <div ref={layer(i % 2 ? -1.2 : -0.9)} className={art.ink ? "mk-multiply" : ""}>
                 <figure data-ink className={art.ink ? "" : "is-card"}>
                   <button type="button" onClick={() => onOpen(c.id)} aria-label={`${copy.open_scroll}: ${name}`}>
-                    <img src={art.src} alt="" loading="lazy" decoding="async" />
+                    <Picture src={art.src} alt="" />
                   </button>
                 </figure>
               </div>
@@ -157,21 +162,22 @@ export function Heron() {
   const body = useRef(null);
   const seal = useRef(null);
 
-  useEffect(() => onFrame(() => {
+  useEffect(() => { let lastP; return onFrame(() => {
     if (!root.current) return;
-    const { p, rect, vh } = pinProgress(root.current);
-    if (rect.bottom < 0 || rect.top > vh) return;
+    const { p, top, bottom, vh } = pinProgress(root.current);
+    if (bottom < 0 || top > vh || p === lastP) return;
+    lastP = p;
     progress.current = range(p, 0.02, 0.8);
     const letters = title.current.querySelectorAll("i");
     letters.forEach((s, i) => {
       const a = 0.76 + (i / letters.length) * 0.1;
       const t = range(p, a, a + 0.06);
       s.style.opacity = t;
-      s.style.filter = t < 1 ? `blur(${(1 - t) * 8}px)` : "";
+      s.style.transform = t < 1 ? `translate3d(0, ${(1 - t) * 14}px, 0)` : "";
     });
     body.current.style.opacity = range(p, 0.88, 0.95);
     seal.current.style.opacity = range(p, 0.3, 0.45);
-  }), []);
+  }); }, [copy.heron_title]);
 
   return (
     <section ref={root} id="heron" data-scroll-offset="0" className="mk-pin h-[400vh]">

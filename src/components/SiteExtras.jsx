@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import Lenis from "lenis";
 import { useSettings } from "../context/SettingsContext";
+import { setScroller } from "../lib/frame";
 import { logEvent, useSiteSettings } from "../lib/siteExtras";
 
 const NAV_OFFSET = 72; // height of your navbar, so a section lands just below it
@@ -91,22 +92,20 @@ export default function SiteExtras() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     let lenis = null;
-    let raf = 0;
-    const loop = (t) => { if (lenis) lenis.raf(t); raf = requestAnimationFrame(loop); };
     const start = () => {
       if (lenis) return;
       lenis = new Lenis({
-        duration: Number(s.smooth_duration) || 1.1,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        // eases towards the wheel all the time; a fixed-length ease would restart, and jerk, on every notch
+        lerp: Math.min(0.2, Math.max(0.05, 0.08 / (Number(s.smooth_duration) || 1.1))),
         smoothWheel: true,
         // popups with their own scrolling keep normal wheel behaviour
         prevent: (n) => !!(n.closest && n.closest('[role="dialog"], [aria-modal="true"], [data-lenis-prevent]')),
       });
-      raf = requestAnimationFrame(loop);
+      setScroller((t) => lenis?.raf(t));
     };
     const stop = () => {
       if (!lenis) return;
-      cancelAnimationFrame(raf);
+      setScroller(null);
       lenis.destroy();
       lenis = null;
     };

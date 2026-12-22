@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { onFrame, useReducedMotion } from "./motion";
+import { onFrame, useReducedMotion, view } from "../motion";
 
-const COUNT = 34;
+const COUNT = window.matchMedia("(pointer: coarse)").matches ? 18 : 34;
 const TONES = ["182,160,216", "150,122,196", "204,188,228"];
 
 /** Loose wisteria petals over the whole page. Scrolling fast briefly lifts and scatters them. */
@@ -15,7 +15,7 @@ export default function Petals() {
     let h = 0;
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25); // soft little shapes: more pixels only cost time
       w = window.innerWidth;
       h = window.innerHeight;
       c.width = w * dpr;
@@ -36,12 +36,12 @@ export default function Petals() {
     });
     const petals = Array.from({ length: COUNT }, () => seed(false));
     let last = 0;
-    let lastScroll = window.scrollY;
+    let lastScroll = view.y;
     let stir = 0;
     const stop = onFrame((time) => {
       const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
       last = time;
-      const sy = window.scrollY;
+      const sy = view.y;
       stir += ((sy - lastScroll) * 0.6 - stir) * 0.08;
       lastScroll = sy;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -55,17 +55,30 @@ export default function Petals() {
           if (p.y > h + 12 || p.x < -20) Object.assign(p, seed(true), { x: Math.random() * (w + 200) });
           if (p.y < -20) p.y = h + 10;
         }
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
         ctx.fillStyle = `rgba(${TONES[p.tone]},0.75)`;
         ctx.beginPath();
-        ctx.ellipse(0, 0, p.r * 1.5, p.r, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, p.r * 1.5, p.r, p.rot, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
     });
     return () => { stop(); window.removeEventListener("resize", resize); };
   }, [reduced]);
   return <canvas ref={canvas} aria-hidden="true" className="mk-petals" />;
+}
+
+/** Paper grain: a small tile made once and left still, so it costs nothing while scrolling. */
+export function Grain() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 200;
+    const ctx = c.getContext("2d");
+    const px = ctx.createImageData(200, 200);
+    for (let i = 0; i < px.data.length; i += 4) {
+      px.data.set([89, 76, 64, 255 * (Math.random() + Math.random()) / 2], i);
+    }
+    ctx.putImageData(px, 0, 0);
+    ref.current.style.backgroundImage = `url(${c.toDataURL()})`;
+  }, []);
+  return <div ref={ref} className="mk-grain" aria-hidden="true" />;
 }

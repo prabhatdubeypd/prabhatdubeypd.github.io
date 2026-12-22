@@ -1,17 +1,12 @@
-// bump VERSION whenever you change the caching rules
-const VERSION = "v2";
-const SHELL = `shell-${VERSION}`;
-const ASSETS = `assets-${VERSION}`;
-const DATA = `data-${VERSION}`;
-const IMGS = `img-${VERSION}`;
-const KEEP = [SHELL, ASSETS, DATA, IMGS];
+// Keeps the site working without internet. The page itself fills these caches (src/lib/offline.js uses
+// the same names); this file answers from them. Bump VERSION in both whenever the rules here change.
+const VERSION = "v3";
+const [SHELL, ASSETS, DATA, IMGS, VIDEOS] = ["shell", "assets", "data", "img", "video"].map((n) => `${n}-${VERSION}`);
+const KEEP = [SHELL, ASSETS, DATA, IMGS, VIDEOS];
+const SLOW = 6000; // a connection that takes longer than this is treated as offline when a saved copy exists
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(SHELL)
-      .then((c) => c.add("/").catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil(caches.open(SHELL).then((c) => c.add("/").catch(() => {})).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -22,77 +17,79 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-async function cacheFirst(name, req) {
-  const c = await caches.open(name);
-  const hit = await c.match(req);
+// the same file can be asked for in slightly different ways; the saved copy fits all of them
+const find = async (name, req) => (await caches.open(name)).match(req, { ignoreVary: true });
+const keep = (e, name, req, res) => {
+  if (!res.ok && res.type !== "opaque") return;
+  const copy = res.clone();
+  e.waitUntil(caches.open(name).then((c) => c.put(req, copy)).catch(() => {})); // a full disk must not break the page
+};
+
+async function cacheFirst(e, name) {
+  const hit = await find(name, e.request);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok) c.put(req, res.clone());
+  const res = await fetch(e.request);
+  keep(e, name, e.request, res);
   return res;
 }
 
-async function networkFirst(name, req) {
-  const c = await caches.open(name);
+async function networkFirst(e, name, key = e.request, worthKeeping = () => true) {
+  const net = fetch(e.request).then((res) => { if (worthKeeping(res)) keep(e, name, key, res); return res; });
+  net.catch(() => {});
+  const slow = new Promise((ok) => setTimeout(ok, SLOW)).then(() => find(name, key)).then((hit) => hit || net);
   try {
-    const res = await fetch(req);
-    if (res.ok) c.put(req, res.clone());
-    return res;
+    return await Promise.race([net, slow]);
   } catch {
-    return (await c.match(req)) || Response.error();
+    return (await find(name, key)) || Response.error();
   }
 }
 
-async function staleWhileRevalidate(name, req) {
-  const c = await caches.open(name);
-  const hit = await c.match(req);
-  const net = fetch(req)
-    .then((res) => {
-      if (res.ok || res.type === "opaque") c.put(req, res.clone());
-      return res;
-    })
-    .catch(() => null);
+async function staleWhileRevalidate(e, name) {
+  const hit = await find(name, e.request);
+  const net = fetch(e.request).then((res) => { keep(e, name, e.request, res); return res; }).catch(() => null);
+  e.waitUntil(net);
   return hit || (await net) || Response.error();
+}
+
+/** Videos are asked for in pieces: cut the piece out of the saved file. Without one, the network answers as usual. */
+async function video(req) {
+  const hit = await find(VIDEOS, req.url);
+  if (!hit) return fetch(req);
+  const range = /bytes=(\d+)-(\d*)/.exec(req.headers.get("range") || "");
+  if (!range) return hit;
+  const file = await hit.blob();
+  const from = Number(range[1]);
+  const to = Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
+  if (from > to) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${file.size}` } });
+  return new Response(file.slice(from, to + 1), {
+    status: 206,
+    headers: { "Content-Type": hit.headers.get("Content-Type") || "video/mp4", "Content-Range": `bytes ${from}-${to}/${file.size}`, "Content-Length": String(to - from + 1), "Accept-Ranges": "bytes" },
+  });
 }
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || req.headers.has("range")) return; // videos are never cached
+  if (req.method !== "GET") return;
   if (req.cache === "no-store") return; // the admin: private data is never saved on the device
   const url = new URL(req.url);
+  const own = url.origin === self.location.origin;
 
-  // the page itself: network first, saved copy when offline
+  if (req.destination === "video") { if (!own) e.respondWith(video(req)); return; }
+  if (req.headers.has("range")) return;
+
+  // the page itself: only a copy of the real home page is kept, never the 404 redirect page
   if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req)
-                .then((res) => {
-          // only keep a copy of the real home page (never the 404 redirect page)
-          if (res.ok && url.pathname === "/") {
-            const copy = res.clone();
-            caches.open(SHELL).then((c) => c.put("/", copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match("/"))
-    );
+    if (own) e.respondWith(networkFirst(e, SHELL, "/", (res) => res.ok && url.pathname === "/"));
     return;
   }
-
-  // built files have hashed names that never change: cache first
-  if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
-    e.respondWith(cacheFirst(ASSETS, req));
+  if (own) {
+    if (url.pathname.startsWith("/assets/")) e.respondWith(cacheFirst(e, ASSETS)); // hashed names never change
+    else if (url.pathname.includes("/frames/")) e.respondWith(cacheFirst(e, IMGS));
+    else if (/\.(webp|png|svg|ico)$|^\/manifest\.json$/.test(url.pathname)) e.respondWith(staleWhileRevalidate(e, SHELL));
     return;
   }
-  // the painted film frames never change either
-  if (url.origin === self.location.origin && url.pathname.startsWith("/murasaki/")) {
-    e.respondWith(cacheFirst(IMGS, req));
-    return;
-  }
-
-  if (url.hostname.endsWith(".supabase.co")) {
-    if (url.pathname.startsWith("/rest/v1/")) {
-      e.respondWith(networkFirst(DATA, req)); // your content: fresh when online, saved when offline
-    } else if (url.pathname.startsWith("/storage/v1/") && req.destination === "image") {
-      e.respondWith(staleWhileRevalidate(IMGS, req));
-    }
-  }
+  if (url.pathname.startsWith("/rest/v1/")) e.respondWith(networkFirst(e, DATA)); // your content: fresh when online, saved when not
+  else if (url.pathname.startsWith("/storage/v1/") && req.destination === "image") e.respondWith(staleWhileRevalidate(e, IMGS));
+  else if (url.hostname === "fonts.googleapis.com") e.respondWith(staleWhileRevalidate(e, SHELL));
+  else if (url.hostname === "fonts.gstatic.com") e.respondWith(cacheFirst(e, SHELL));
 });

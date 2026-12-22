@@ -1,0 +1,48 @@
+html:has(.bs) { background: #f1a7b9; }
+html.dark:has(.bs) { background: #0e0c0d; }
+.bs { --page: #f1a7b9; --text: #0e0c0d; --card: #0e0c0d; --on-card: #f6f2ea; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  min-height: 100svh; display: flex; flex-direction: column; padding: clamp(16px, 2.6vw, 40px); gap: clamp(20px, 3vh, 40px);
+  background: var(--page); color: var(--text); font-family: "Host Grotesk", "Anek Devanagari", "Helvetica Neue", Arial, sans-serif; }
+html.dark .bs { --page: #0e0c0d; --text: #f6f2ea; --card: #262022; --on-card: #f6f2ea; }
+.bs :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.bs-top { display: flex; align-items: center; gap: 4px; }
+.bs-top b { margin-right: auto; font-size: 16px; font-weight: 500; }
+.bs-top button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.bs-top button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.bs-main { flex: 1; display: grid; align-items: center; gap: 28px; }
+.bs-main h1 { font-size: clamp(3.2rem, min(10vw, 17vh), 9.5rem); font-weight: 300; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+html[lang="hi"] .bs-main h1 { line-height: 1.2; letter-spacing: 0; }
+.bs-text { max-width: 44ch; margin-top: 16px; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; }
+.bs-count { display: flex; gap: clamp(14px, 2vw, 34px); margin-top: clamp(20px, 3.4vh, 40px); }
+.bs-count span { display: grid; min-width: 2ch; }
+.bs-count b { font-size: clamp(2.5rem, min(5vw, 9vh), 5rem); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; animation: bs-tick 0.35s var(--ease); }
+.bs-count small { margin-top: 6px; font-size: 14px; }
+@keyframes bs-tick { from { transform: translateY(-0.12em); opacity: 0.4; } }
+.bs-when, .bs-late { margin-top: 14px; font-size: 15px; }
+.bs-late { font-size: clamp(18px, 1.8vw, 26px); }
+.bs-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(20px, 3.4vh, 36px); }
+.bs-btn { min-height: 48px; padding: 0 24px; border-radius: 99px; border: 1.5px solid currentColor; font-size: 15px; font-weight: 500; transition: transform 0.25s var(--ease), background 0.25s, color 0.25s; }
+.bs-btn:hover, .bs-btn.is-main { background: var(--text); border-color: var(--text); color: var(--page); }
+.bs-btn.is-main:hover { background: #f2c230; border-color: #f2c230; color: #0e0c0d; }
+.bs-btn:active { transform: scale(0.97); }
+.bs-machine { width: min(74vw, 34vh); justify-self: center; }
+.bs-ring { transition: stroke-dashoffset 1s linear; }
+.bs-drum, .bs-load { transform-origin: 200px 200px; animation: bs-turn 9s linear infinite; }
+.bs-load { animation: bs-wash 8s ease-in-out infinite; }
+.bs-bit { animation: bs-bob 3.4s ease-in-out infinite alternate; }
+.bs-bit.is-b { animation-duration: 2.6s; animation-direction: alternate-reverse; }
+.bs-bit.is-c { animation-duration: 4.1s; }
+@keyframes bs-turn { to { transform: rotate(360deg); } }
+@keyframes bs-wash { 0% { transform: rotate(0); } 45%, 50% { transform: rotate(400deg); } 95%, 100% { transform: rotate(0); } }
+@keyframes bs-bob { from { transform: translateY(-9px) rotate(-14deg); } to { transform: translateY(9px) rotate(14deg); } }
+.bs-games h2 { font-size: 18px; font-weight: 500; }
+.bs-games ul { display: flex; gap: 10px; margin: 12px calc(clamp(16px, 2.6vw, 40px) * -1) 0; padding: 2px clamp(16px, 2.6vw, 40px) 6px; overflow-x: auto; scrollbar-width: none; }
+.bs-games li { flex: 1 0 112px; }
+.bs-games button { display: grid; justify-items: center; align-content: space-between; gap: 10px; width: 100%; height: 116px; padding: 14px 8px 12px; border-radius: 18px; background: var(--card); color: var(--on-card); font-size: 14px; font-weight: 500; line-height: 1.2; transition: transform 0.3s var(--ease); }
+.bs-games button:hover { transform: translateY(-4px); }
+.bs-games button > span { display: grid; place-items: center; height: 54px; }
+@media (min-width: 900px) {
+  .bs-main { grid-template-columns: 1.25fr 1fr; }
+  .bs-machine { width: min(38vw, 58vh); }
+}
+@media (prefers-reduced-motion: reduce) { .bs *, .bs-btn { animation: none !important; transition: none !important; } }
