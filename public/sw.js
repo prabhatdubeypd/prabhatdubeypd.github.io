@@ -1,5 +1,5 @@
 // bump VERSION whenever you change the caching rules
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const DATA = `data-${VERSION}`;
@@ -57,6 +57,7 @@ async function staleWhileRevalidate(name, req) {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || req.headers.has("range")) return; // videos are never cached
+  if (req.cache === "no-store") return; // the admin: private data is never saved on the device
   const url = new URL(req.url);
 
   // the page itself: network first, saved copy when offline
@@ -79,6 +80,11 @@ self.addEventListener("fetch", (e) => {
   // built files have hashed names that never change: cache first
   if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
     e.respondWith(cacheFirst(ASSETS, req));
+    return;
+  }
+  // the painted film frames never change either
+  if (url.origin === self.location.origin && url.pathname.startsWith("/murasaki/")) {
+    e.respondWith(cacheFirst(IMGS, req));
     return;
   }
 

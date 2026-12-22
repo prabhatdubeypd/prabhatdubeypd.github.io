@@ -4,6 +4,8 @@ import { supabase } from "./supabase";
 let cache = null; // fetched once, shared by every component
 let pending = null;
 
+window.addEventListener("kg-refresh", () => { cache = null; pending = null; });
+
 const clean = (raw) => {
   const d = String(raw || "").replace(/\D/g, "");
   if (!d) return "";

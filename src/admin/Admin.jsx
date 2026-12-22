@@ -1,0 +1,172 @@
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { ChartNoAxesCombined, ExternalLink, Eye, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, SlidersHorizontal } from "lucide-react";
+import "./admin.css";
+import { db } from "./api";
+import { ContentProvider, useContent } from "./content";
+import Designs from "./Designs";
+import Editor from "./Editor";
+import { Files, Inbox, Overview, Settings } from "./Pages";
+import { Switch } from "./ui";
+
+const Analytics = lazy(() => import("./Analytics"));
+const FONTS = "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap";
+const PAGES = [
+  ["overview", "Overview", LayoutDashboard], ["analytics", "Analytics", ChartNoAxesCombined], ["editor", "Site editor", PencilLine],
+  ["designs", "Designs", Palette], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["settings", "Settings", SlidersHorizontal],
+];
+
+const Logo = () => (
+  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+    <defs><linearGradient id="nclg" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff6a5c" /><stop offset="1" stopColor="#c8160c" /></linearGradient></defs>
+    <rect width="30" height="30" rx="9" fill="url(#nclg)" /><path d="M6 21 A9 9 0 0 1 24 21 Z" fill="#1a0504" /><path d="M14.2 12.2 L15.8 12.2 L16.6 21 L13.4 21 Z" fill="url(#nclg)" /><circle cx="21.5" cy="8" r="1.4" fill="#fff" />
+  </svg>
+);
+
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
+  return <span className="nc-chip mono nc-wide text-[12px]">{now.toLocaleTimeString("en-GB")}</span>;
+}
+
+function Console({ night, setNight }) {
+  const [page, setPage] = useState(() => (PAGES.some(([id]) => id === location.hash.slice(1)) ? location.hash.slice(1) : "overview"));
+  const [visit, setVisit] = useState(null);
+  const [inbox, setInbox] = useState([]);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { dirty, save, discard, saved } = useContent();
+
+  const say = useCallback((text) => setNote(String(text)), []);
+  useEffect(() => { if (!note) return undefined; const id = setTimeout(() => setNote(""), 6000); return () => clearTimeout(id); }, [note]);
+  const readInbox = useCallback(() => db.from("inquiries").select("*").order("created_at", { ascending: false }).limit(500).then(({ data, error }) => (error ? say(error.message) : setInbox(data))), [say]);
+  useEffect(() => { readInbox(); const id = setInterval(readInbox, 60e3); return () => clearInterval(id); }, [readInbox]);
+  useEffect(() => {
+    if (!dirty.length) return undefined;
+    const warn = (e) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty.length]);
+
+  const go = useCallback((id) => { setPage(id); setVisit(null); history.replaceState(null, "", `${location.pathname}${location.search}#${id}`); }, []);
+  const openVisit = (id) => { go("analytics"); setVisit(id); };
+  const doSave = async () => {
+    setBusy(true);
+    const bad = await save();
+    setBusy(false);
+    say(bad.length ? `Not everything was saved. ${bad.join(" ")}` : "Saved. The site is updated.");
+  };
+  const fresh = inbox.filter((m) => !m.seen).length;
+
+  return (
+    <div className="nc-body">
+      <header className="nc-top">
+        <Logo /><b className="text-[17px] tracking-tight">{saved.profile[0]?.name_en || "Site"}</b>
+        <div className="ml-auto flex items-center gap-2">
+          <Clock />
+          <span className="nc-chip nc-wide" style={{ paddingRight: 7 }}><Eye size={15} />Night vision<Switch name="Night vision (N)" on={night} set={setNight} /></span>
+          <a className="nc-chip" href="/" target="_blank" rel="noreferrer"><ExternalLink size={14} />Open site</a>
+          <button type="button" className="nc-chip" onClick={() => { if (!dirty.length || confirm("Leave without saving your changes?")) db.auth.signOut(); }} aria-label="Sign out"><LogOut size={15} /></button>
+        </div>
+      </header>
+      <div className="nc-main">
+        <nav className="nc-nav" aria-label="Admin">
+          {PAGES.map(([id, name, Icon]) => (
+            <button key={id} type="button" aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
+              <Icon size={17} />{name}{id === "inbox" && fresh > 0 && <span className="mono ml-auto rounded-full px-1.5 text-[11px] max-lg:absolute max-lg:right-1 max-lg:top-1" style={{ background: "var(--red)", color: "#1a0504" }}>{fresh}</span>}
+            </button>
+          ))}
+        </nav>
+        <main className="nc-page">
+          {page === "overview" && <Overview inbox={inbox} go={go} openVisit={openVisit} />}
+          {page === "analytics" && <Suspense fallback={null}><Analytics key={visit} current={saved.site_settings[0].design || "classic"} open={visit} /></Suspense>}
+          {page === "editor" && <Editor />}
+          {page === "designs" && <Designs />}
+          {page === "inbox" && <Inbox inbox={inbox} reload={readInbox} say={say} />}
+          {page === "files" && <Files say={say} />}
+          {page === "settings" && <Settings />}
+        </main>
+      </div>
+      {dirty.length > 0 && (
+        <div className="nc-savebar">
+          <span>Unsaved changes</span>
+          <button type="button" className="nc-btn" onClick={discard} disabled={busy}>Discard</button>
+          <button type="button" className="nc-btn is-go" onClick={doSave} disabled={busy}>{busy ? "Saving…" : "Save and publish"}</button>
+        </div>
+      )}
+      {note && <div className="nc-toast" role="status">{note}</div>}
+    </div>
+  );
+}
+
+function SignIn({ problem }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const { error: err } = await db.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    setError(err ? err.message : "");
+  };
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-y-auto p-5">
+      <form className="nc-panel w-full max-w-[380px]" style={{ padding: 28 }} onSubmit={submit}>
+        <Logo />
+        <h1 className="mt-5">Sign in</h1>
+        <label className="mt-5 block"><span className="mb-1.5 block" style={{ color: "var(--soft)" }}>Email</span><input className="nc-input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="mt-4 block"><span className="mb-1.5 block" style={{ color: "var(--soft)" }}>Password</span><input className="nc-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {(error || problem) && <p role="alert" className="mt-4" style={{ color: "var(--amber)" }}>{error || problem}</p>}
+        <button type="submit" className="nc-btn is-go mt-6 w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      </form>
+    </div>
+  );
+}
+
+export default function Admin() {
+  const [state, setState] = useState("wait"); // wait, out, in
+  const [problem, setProblem] = useState("");
+  const [night, setNight] = useState(false);
+
+  useEffect(() => {
+    document.title = "Admin";
+    Object.assign(document.documentElement.style, { scrollbarGutter: "auto", background: "#050303" });
+    document.head.append(
+      Object.assign(document.createElement("link"), { rel: "stylesheet", href: FONTS }),
+      Object.assign(document.createElement("meta"), { name: "robots", content: "noindex, nofollow" })
+    );
+    const key = (e) => { if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input,textarea,select")) setNight((v) => !v); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+
+  useEffect(() => {
+    const check = async (session) => {
+      if (!session) { setState("out"); return; }
+      const { data, error } = await db.rpc("is_admin");
+      if (data === true) {
+        try { if (localStorage.getItem("kg_owner") == null) localStorage.setItem("kg_owner", "1"); } catch { /* ignore */ }
+        setProblem("");
+        setState("in");
+        return;
+      }
+      setProblem(!error ? "This login is not an admin yet. Add it to the admins table (step 2 in supabase/admin-setup.sql)."
+        : error.code === "PGRST202" ? "The database is not set up yet. Run supabase/admin-setup.sql in the Supabase SQL editor." : error.message);
+      await db.auth.signOut({ scope: "local" });
+    };
+    // Supabase must not be called from inside this callback, so the check runs just after it
+    const { data } = db.auth.onAuthStateChange((event, session) => { if (event !== "TOKEN_REFRESHED") setTimeout(() => check(session)); });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  return (
+    <div className="nc" style={night ? { filter: "url(#nc-night)" } : undefined}>
+      <svg width="0" height="0" className="absolute" aria-hidden="true"><filter id="nc-night" colorInterpolationFilters="sRGB"><feColorMatrix values=".42 .5 .2 0 0  .05 .07 .02 0 0  .03 .04 .02 0 0  0 0 0 1 0" /></filter></svg>
+      <div className="nc-back" />
+      {state === "out" && <SignIn problem={problem} />}
+      {state === "in" && <ContentProvider><Console night={night} setNight={setNight} /><div className="nc-door is-l" /><div className="nc-door is-r" /></ContentProvider>}
+      <div className="nc-led" />
+    </div>
+  );
+}

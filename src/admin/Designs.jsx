@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { DESIGNS } from "../designs/registry";
+import { FIELDS } from "../designs/murasaki/copy";
+import { useContent } from "./content";
+import Preview from "./Preview";
+import { Panel, Seg, Switch } from "./ui";
+
+const OPTIONS = { murasaki: FIELDS }; // designs with wording or switches of their own
+
+export default function Designs() {
+  const { draft, saved, set, tables } = useContent();
+  const row = draft.site_settings[0];
+  const ready = "design" in row;
+  const live = saved.site_settings[0].design || "classic";
+  const chosen = row.design || "classic";
+  const [look, setLook] = useState(chosen);
+  const [side, setSide] = useState("form");
+  const fields = OPTIONS[look] || [];
+  const own = row.design_options?.[look] || {};
+  const put = (k, v) => set("site_settings", row.id, { design_options: { ...row.design_options, [look]: { ...own, [k]: v } } });
+  return (
+    <div className="nc-editor" data-side={side} style={{ gridTemplateColumns: window.innerWidth >= 900 ? "minmax(320px, 1fr) minmax(0, 1.6fr)" : undefined, gridTemplateRows: "minmax(0, 1fr)" }}>
+      <div className="nc-side-form nc-scroll grid content-start gap-4">
+        <div className="flex items-center gap-3"><h1>Designs</h1><div className="nc-sides ml-auto"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div></div>
+        <p style={{ color: "var(--soft)" }}>Every design shows the same content and features. Pick one to look at it, then make it live.</p>
+        {!ready && <p role="alert" style={{ color: "var(--amber)" }}>Run supabase/admin-setup.sql first: the design setting is not in the database yet.</p>}
+        {DESIGNS.map((d) => (
+          <div key={d.id} className="nc-panel" style={look === d.id ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
+            <button type="button" className="flex w-full items-center gap-4 text-left" onClick={() => setLook(d.id)}>
+              <span className="flex h-12 w-16 flex-none overflow-hidden rounded-lg" aria-hidden="true">{d.swatch.map((c) => <i key={c} className="flex-1" style={{ background: c }} />)}</span>
+              <span className="min-w-0"><b className="block text-[16px]">{d.name}</b><span style={{ color: "var(--soft)" }}>{d.note}</span></span>
+              {live === d.id && <span className="nc-chip ml-auto" style={{ color: "var(--good)" }}><Check size={14} />Live</span>}
+            </button>
+            {look === d.id && chosen !== d.id && <button type="button" className="nc-btn mt-4 w-full" disabled={!ready} onClick={() => set("site_settings", row.id, { design: d.id })}>Use {d.name} for the site</button>}
+            {chosen === d.id && live !== d.id && <p className="mt-3" style={{ color: "var(--amber)" }}>Save to make this design live.</p>}
+          </div>
+        ))}
+        {ready && fields.length > 0 && (
+          <Panel title={`Only in ${DESIGNS.find((d) => d.id === look).name}`}>
+            <div className="grid gap-4">
+              {fields.map((f) => f.bi ? (
+                <label key={f.key} className="block"><span className="mb-1.5 block" style={{ color: "var(--soft)" }}>{f.label}</span>
+                  <input className="nc-input" value={own[`${f.key}_en`] ?? f.value[0]} onChange={(e) => put(`${f.key}_en`, e.target.value)} />
+                  <input className="nc-input mt-1.5" aria-label={`${f.label} (Hindi)`} value={own[`${f.key}_hi`] ?? f.value[1]} onChange={(e) => put(`${f.key}_hi`, e.target.value)} /></label>
+              ) : <div key={f.key} className="flex items-center justify-between"><span>{f.label}</span><Switch on={own[f.key] ?? f.value} set={(v) => put(f.key, v)} name={f.label} /></div>)}
+            </div>
+          </Panel>
+        )}
+      </div>
+      <div className="nc-side-preview">
+        <div className="nc-sides mb-2"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div>
+        <Preview path={`/?preview=1&design=${look}`} tables={tables} />
+      </div>
+    </div>
+  );
+}

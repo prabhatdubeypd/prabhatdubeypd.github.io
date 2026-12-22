@@ -27,11 +27,17 @@ export function DataProvider({ children }) {
 
   // theme colours from Supabase -> CSS variables
   const [colors, setColors] = useState([]);
+  const [version, setVersion] = useState(0); // goes up when the admin preview changes something
+  useEffect(() => {
+    const h = () => setVersion((v) => v + 1);
+    window.addEventListener("kg-refresh", h);
+    return () => window.removeEventListener("kg-refresh", h);
+  }, []);
   useEffect(() => {
     supabase.from("theme_colors").select("*").then(({ data }) => {
       if (data) setColors(data);
     });
-  }, []);
+  }, [version]);
   useEffect(() => {
     const root = document.documentElement;
     colors.forEach((c) => root.style.setProperty(`--c-${c.key}`, theme === "dark" ? c.dark : c.light));
@@ -96,7 +102,7 @@ export function DataProvider({ children }) {
     }
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [version]);
 
   const features = state.data?.features;
   useEffect(() => {

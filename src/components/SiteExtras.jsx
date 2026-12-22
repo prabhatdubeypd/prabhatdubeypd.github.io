@@ -6,6 +6,9 @@ import { logEvent, useSiteSettings } from "../lib/siteExtras";
 
 const NAV_OFFSET = 72; // height of your navbar, so a section lands just below it
 
+// full-screen sections set data-scroll-offset="0" so they land exactly at the top
+const offsetOf = (el) => -Number(el.dataset.scrollOffset ?? NAV_OFFSET);
+
 const CSS = `
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
@@ -125,13 +128,13 @@ export default function SiteExtras() {
       const el = id ? document.getElementById(id) : null;
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el, { offset: -NAV_OFFSET, duration: 1.4 });
+      lenis.scrollTo(el, { offset: offsetOf(el), duration: 1.4 });
     };
     // for buttons that are not #links: window.dispatchEvent(new CustomEvent("kg-scroll", { detail: "projects" }))
     const onGo = (e) => {
       const el = document.getElementById(String(e.detail || ""));
       if (!el) return;
-      if (lenis) lenis.scrollTo(el, { offset: -NAV_OFFSET, duration: 1.4 });
+      if (lenis) lenis.scrollTo(el, { offset: offsetOf(el), duration: 1.4 });
       else el.scrollIntoView({ behavior: "smooth" });
     };
     document.addEventListener("click", onClick);

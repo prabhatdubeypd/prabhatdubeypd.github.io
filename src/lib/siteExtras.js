@@ -3,6 +3,9 @@ import { supabase } from "./supabase";
 
 /* every one of these can be changed in the `site_settings` table (a row cell left empty uses the value here) */
 export const SITE_DEFAULTS = {
+  design: "classic", // which full design visitors see (src/designs/registry.js)
+  tracking: {}, // analytics switches, edited in the admin
+  design_options: {}, // per-design wording and switches, edited in the admin
   smooth_on: true, smooth_duration: 1.1, progress_on: true, reveal_on: true,
   tab_on: true,
   tab_away_en: "Come back, I have more to show 👋|Psst… you left something unseen 👀",
@@ -33,12 +36,17 @@ export function loadSiteSettings() {
   }
   return pending;
 }
+// the admin preview changed a table: read the settings again
+window.addEventListener("kg-refresh", () => { cache = null; pending = null; });
+
 export function useSiteSettings() {
   const [s, setS] = useState(cache || SITE_DEFAULTS);
   useEffect(() => {
     let off = false;
-    loadSiteSettings().then((v) => { if (!off) setS(v); });
-    return () => { off = true; };
+    const read = () => loadSiteSettings().then((v) => { if (!off) setS(v); });
+    read();
+    window.addEventListener("kg-refresh", read);
+    return () => { off = true; window.removeEventListener("kg-refresh", read); };
   }, []);
   return s;
 }

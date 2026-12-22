@@ -10,6 +10,7 @@ export const getConsent = () => {
 };
 
 export function track(name, params = {}) {
+  if (!/^(page_view|section_view)$/.test(name)) window.dispatchEvent(new CustomEvent("kg-track", { detail: name })); // our own analytics
   if (ready && window.gtag) window.gtag("event", name, params);
 }
 
@@ -41,6 +42,7 @@ function applyConsent(v) {
 export function setConsent(v) {
   try { localStorage.setItem(KEY, v); } catch { /* ignore */ }
   applyConsent(v);
+  window.dispatchEvent(new CustomEvent("kg-consent"));
   if (v === "granted") {
     track("page_view", {
       page_location: location.href,

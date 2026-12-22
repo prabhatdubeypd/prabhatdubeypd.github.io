@@ -369,7 +369,7 @@ function StackCard({ i, n, progress, children }) {
 }
 
 /* ---------- Category page ---------- */
-export default function BookReader({ c, index, list, lang, start, anim, fromZoom, onClose }) {
+export default function BookReader({ c, index, list, lang, start, anim, fromZoom, back, onClose }) {
   const { t } = useData();
   const rootRef = useRef(null);
   const stackRef = useRef(null);
@@ -459,7 +459,7 @@ export default function BookReader({ c, index, list, lang, start, anim, fromZoom
       </div>
 
       <button onClick={onClose} className={`${pill} fixed bottom-4 left-4 z-30 px-3 py-1.5 text-xs md:bottom-6 md:left-6`}>
-        ← {t("back_books")}
+        ← {back || t("back_books")}
       </button>
       <div className="fixed bottom-4 right-4 z-30 flex gap-1.5 md:bottom-6 md:right-6">
         <button onClick={() => setMuted((m) => !m)} className={`${pill} px-2.5 py-1.5 text-xs`}>{muted ? "🔇" : "🔊"}</button>

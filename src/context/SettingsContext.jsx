@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { isPreview } from "../lib/preview";
 
 const SettingsContext = createContext(null);
 
@@ -17,13 +18,24 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("theme", JSON.stringify(theme));
+    if (!isPreview) localStorage.setItem("theme", JSON.stringify(theme));
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem("lang", JSON.stringify(lang));
+    if (!isPreview) localStorage.setItem("lang", JSON.stringify(lang));
   }, [lang]);
+
+  // the admin preview can switch the theme and language of its own frame
+  useEffect(() => {
+    if (!isPreview) return;
+    const h = (e) => {
+      if (e.detail.theme) setTheme(e.detail.theme);
+      if (e.detail.lang) setLang(e.detail.lang);
+    };
+    window.addEventListener("kg-set", h);
+    return () => window.removeEventListener("kg-set", h);
+  }, []);
 
   return (
     <SettingsContext.Provider value={{ theme, setTheme, lang, setLang }}>
