@@ -11,13 +11,13 @@ import { DOOR_FONTS, WORDS, doorOf } from "./doors";
 import "./door.css";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-const other = (id) => { const list = DESIGNS.filter((x) => x.id !== id); return list[Math.floor(Math.random() * list.length)].id; };
+const other = (id, from) => { const list = from.filter((x) => x.id !== id); return list[Math.floor(Math.random() * list.length)].id; };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The front door: every design hangs on a rope that wipes between its name and its picture.
-    `today` is the design planned for today, `onLook` tells which one is up, `onOpen` lets the visitor in.
+    `today` is the design planned for today and always hangs here, `hide` lists the others that do not, `onLook` tells which one is up, `onOpen` lets the visitor in.
     `leaving` is true once the chosen design stands ready behind it. */
-export default function Door({ today, onLook, onOpen, leaving }) {
+export default function Door({ today, hide = [], onLook, onOpen, leaving }) {
   const { lang, setLang } = useSettings();
   const { loading, error, profile } = useData();
   const w = WORDS[lang] || WORDS.en;
@@ -26,6 +26,7 @@ export default function Door({ today, onLook, onOpen, leaving }) {
   const [rest, setRest] = useState(still.matches);
   const [going, setGoing] = useState(false);
   const swing = useRef(null), row = useRef(null), busy = useRef(false);
+  const list = DESIGNS.filter((x) => x.id === today || !hide.includes(x.id));
   const d = designById(up), look = doorOf(up);
   const name = profile?.name?.[lang] || profile?.name?.en || "Prabhat Dubey";
 
@@ -51,13 +52,15 @@ export default function Door({ today, onLook, onOpen, leaving }) {
     setNext(id);
     swing.current.show(doorOf(id).hangs, null, () => { setUp(id); ok(); });
   });
-  // the plan changed (admin preview, or a new day since the last visit) before anybody picked: hang the right one
+  // the plan changed (admin preview, or a new day since the last visit) before anybody picked, or the one
+  // hanging here was taken off the door: hang the right one
   const seen = useRef(today);
   useEffect(() => {
     const was = seen.current;
     seen.current = today;
-    if (was !== today && next === was && !busy.current) pick(today);
-  }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
+    const gone = !list.some((x) => x.id === next);
+    if (((was !== today && next === was) || gone) && !busy.current) pick(today);
+  }, [today, hide]); // eslint-disable-line react-hooks/exhaustive-deps
   const enter = (id) => {
     setGoing(true);
     const go = () => onOpen(id);
@@ -67,7 +70,7 @@ export default function Door({ today, onLook, onOpen, leaving }) {
   const surprise = async () => {
     if (busy.current) return;
     busy.current = true;
-    const id = other(next);
+    const id = other(next, list);
     await pick(id);
     await wait(rest ? 500 : 1900); // long enough to see what it is
     enter(id);
@@ -83,7 +86,7 @@ export default function Door({ today, onLook, onOpen, leaving }) {
     <main className="dr" data-leaving-door={leaving || undefined} data-going={going || undefined}>
       <h1 className="sr-only">{name}. {w.pick}</h1>
       <Swing
-        ref={swing} first={look.hangs} rest={rest} others={DESIGNS.map((x) => doorOf(x.id).hangs)}
+        ref={swing} first={look.hangs} rest={rest} others={list.map((x) => doorOf(x.id).hangs)}
         style={{ "--bg": look.bg, "--ink": look.ink }}
         right={(
           <div className="dr-name" data-leaving={next !== up || undefined}>
@@ -103,7 +106,7 @@ export default function Door({ today, onLook, onOpen, leaving }) {
         </header>
         <div className="dr-dock" data-ui data-gone={going || undefined}>
           <ul className="dr-row" ref={row} aria-label={w.pick}>
-            {DESIGNS.map((x) => (
+            {list.map((x) => (
               <li key={x.id}>
                 <button type="button" aria-pressed={x.id === next} disabled={going} onClick={() => { if (!busy.current) pick(x.id); }}>
                   <img src={`/door/${x.id}-d.webp`} alt={`${w.preview} ${x.name}`} draggable="false" />
@@ -113,7 +116,7 @@ export default function Door({ today, onLook, onOpen, leaving }) {
             ))}
           </ul>
           <div className="dr-acts">
-            <button type="button" className="dr-any" onClick={surprise}><Shuffle size={18} aria-hidden="true" />{w.any}</button>
+            {list.length > 1 && <button type="button" className="dr-any" onClick={surprise}><Shuffle size={18} aria-hidden="true" />{w.any}</button>}
             <button type="button" className="dr-open" onClick={open}><span>{lang === "hi" ? `${designById(next).name} ${w.open}` : `${w.open} ${designById(next).name}`}</span><ArrowRight size={19} aria-hidden="true" /></button>
           </div>
         </div>

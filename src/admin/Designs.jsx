@@ -27,6 +27,9 @@ export default function Designs() {
   const [atDoor, setAtDoor] = useState(false); // the preview shows the front door
   const see = (id) => { setLook(id); setAtDoor(false); };
   const door = row.design_options?.door?.on !== false;
+  const today = designById(designNow(row)).id; // as it will be once saved
+  const hide = row.design_options?.door?.hide || [];
+  const setDoor = (v) => { set("site_settings", row.id, { design_options: { ...row.design_options, door: { ...row.design_options?.door, ...v } } }); setAtDoor(v.on !== false); };
   const fields = OPTIONS[look] || [];
   const own = row.design_options?.[look] || {};
   const put = (k, v) => set("site_settings", row.id, { design_options: { ...row.design_options, [look]: { ...own, [k]: v } } });
@@ -39,8 +42,21 @@ export default function Designs() {
         {ready && <Week row={row} saved={saved.site_settings[0]} set={set} onLook={see} />}
         {ready && (
           <div className="nc-panel" style={atDoor ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
-            <div className="flex items-center justify-between gap-4"><b className="text-[16px]">Front door</b><Switch on={door} set={(on) => { set("site_settings", row.id, { design_options: { ...row.design_options, door: { ...row.design_options?.door, on } } }); setAtDoor(on); }} name="Front door" /></div>
-            <p className="mt-2" style={{ color: "var(--soft)" }}>{door ? "Visitors first see every design hanging on a rope and pick one, or a random one. The live design hangs there first." : "Off: visitors go straight into the live design."}</p>
+            <div className="flex items-center justify-between gap-4"><b className="text-[16px]">Front door</b><Switch on={door} set={(on) => setDoor({ on })} name="Front door" /></div>
+            <p className="mt-2" style={{ color: "var(--soft)" }}>{door ? "Visitors first see your designs hanging on a rope and pick one, or a random one. Switch off the ones you do not want there. The live design of the day always shows, and hangs first." : "Off: visitors go straight into the live design."}</p>
+            {door && (
+              <ul className="mt-4 grid gap-1" aria-label="Designs on the front door">
+                {DESIGNS.map((d) => (
+                  <li key={d.id} className="flex min-h-[44px] items-center gap-3">
+                    <span className="flex h-7 w-9 flex-none overflow-hidden rounded-md" aria-hidden="true">{d.swatch.map((c) => <i key={c} className="flex-1" style={{ background: c }} />)}</span>
+                    <span className="mr-auto">{d.name}</span>
+                    {d.id === today
+                      ? <span className="nc-chip" style={{ color: "var(--good)" }}><Check size={14} />Live today</span>
+                      : <Switch on={!hide.includes(d.id)} set={(on) => setDoor({ hide: on ? hide.filter((x) => x !== d.id) : [...hide, d.id] })} name={`${d.name} on the front door`} />}
+                  </li>
+                ))}
+              </ul>
+            )}
             {door && <button type="button" className="nc-btn mt-4 w-full" onClick={() => { setAtDoor(true); setSide("preview"); }}>Preview the front door</button>}
           </div>
         )}

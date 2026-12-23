@@ -46,7 +46,7 @@ function Ready({ onReady }) {
 export default function App() {
   const { loading, error } = useData();
   const [route, setRoute] = useState(() => { const r = readRoute(); return isPreview && r?.slug !== "links" ? null : r; }); // short links like /hire, and the /links page
-  const { id: design, today, atDoor, hasDoor, open, leave, setLook } = useDesign(!!route); // which full design to show (null until known)
+  const { id: design, today, hide, atDoor, hasDoor, open, leave, setLook } = useDesign(!!route); // which full design to show (null until known)
   const [door, setDoor] = useState(null); // while walking in: "open", then "leaving". The door stays until the design stands behind it
   const [greeted, setGreeted] = useState(false); // came through the door: no loading screen after it
   const timers = useRef([]);
@@ -88,7 +88,7 @@ export default function App() {
 
   return (
     <>
-    {(atDoor || door) && <Suspense key="door" fallback={<DoorWait />}><Door today={today} onLook={setLook} onOpen={walkIn} leaving={!atDoor && door === "leaving"} /></Suspense>}
+    {(atDoor || door) && <Suspense key="door" fallback={<DoorWait />}><Door today={today} hide={hide} onLook={setLook} onOpen={walkIn} leaving={!atDoor && door === "leaving"} /></Suspense>}
     {!atDoor && <div className="min-h-screen overflow-x-clip bg-bg text-ink transition-colors">
       {!isPreview && !greeted && <Loader />}
       {!loading && soon && (
