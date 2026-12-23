@@ -316,7 +316,7 @@ export default function HireModal() {
                   <label className={label}>{tr("hire_topic", "What do you need?")}</label>
                   <div className="flex flex-wrap gap-2">
                     {opts.map((o) => (
-                      <button type="button" key={o.id} onClick={() => pick("topic", o.en)} className={chip(f.topic === o.en)}>
+                      <button type="button" key={o.id} onClick={() => pick("topic", o.en)} className={chip(f.topic.split(" + ").includes(o.en))}>
                         {o.label}
                       </button>
                     ))}

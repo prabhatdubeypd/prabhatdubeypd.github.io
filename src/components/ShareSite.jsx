@@ -120,7 +120,11 @@ const LINE_LOOK = {
   soft: true, line: true, ink: "#0d1b26", paper: "#ffffff", badge: ["#ffc917", "#ffc917", "#ffc917"], serif: '"Anek Latin", "Anek Devanagari", Arial, sans-serif', weight: 800,
   sky: ["#ffc917", "#ffc917", "#ffc917"], small: "#0d1b26", name: "#0d1b26", text: "#0d1b26", title: ["#0d1b26", "#0d1b26", "#0d1b26", "#0d1b26"],
 };
-const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK, mainline: LINE_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
+const QUEUE_LOOK = {
+  soft: true, spot: true, ink: "#0e1116", paper: "#ffffff", badge: ["#ff5a1f", "#ff5a1f", "#ff5a1f"], serif: 'Archivo, "Anek Devanagari", Arial, sans-serif', weight: 800,
+  sky: ["#2340ff", "#2340ff", "#2340ff"], small: "#c4d8ff", name: "#ffffff", text: "#ffffff", title: ["#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+};
+const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK, mainline: LINE_LOOK, standby: QUEUE_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
 
 // a rounded, scannable QR: dark modules on cream, a badge in the middle (error correction H)
 function paintQr(ctx, px, QR, text) {
@@ -175,6 +179,13 @@ function paintQr(ctx, px, QR, text) {
     const u = br * 0.075;
     ctx.lineWidth = u * 4; ctx.lineCap = ctx.lineJoin = "round";
     ctx.beginPath(); ctx.moveTo(cx - u * 3.4, cy + u * 7); ctx.lineTo(cx - u * 3.4, cy - u * 7); ctx.lineTo(cx + u, cy - u * 7); ctx.arc(cx + u, cy - u * 2.4, u * 4.6, -Math.PI / 2, Math.PI / 2); ctx.lineTo(cx - u, cy + u * 2.2); ctx.stroke();
+    return;
+  }
+  if (look().spot) { // the P on its spot on the floor
+    const u = br * 0.075;
+    ctx.fillStyle = badge[0]; ctx.beginPath(); ctx.ellipse(cx, cy + u * 6.5, u * 8.4, u * 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = u * 3.2; ctx.lineCap = "butt"; ctx.lineJoin = "round"; ctx.strokeStyle = BG;
+    ctx.beginPath(); ctx.moveTo(cx - u * 2.6, cy + u * 6.5); ctx.lineTo(cx - u * 2.6, cy - u * 7); ctx.lineTo(cx + u, cy - u * 7); ctx.arc(cx + u, cy - u * 3.4, u * 3.6, -Math.PI / 2, Math.PI / 2); ctx.lineTo(cx - u * 2.6, cy + u * 0.2); ctx.stroke();
     return;
   }
   if (soft) { // the drum

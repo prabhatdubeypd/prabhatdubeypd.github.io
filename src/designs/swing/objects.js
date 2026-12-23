@@ -226,6 +226,36 @@ function clock() {
   };
 }
 
+/* Standby: the paper bag you leave the counter with */
+function bag() {
+  const group = new THREE.Group();
+  const [W, H, D, top] = [132, 150, 56, -62], y = top - H / 2, kraft = "#d6b386";
+  const print = (g, w, h) => {
+    fill(g, kraft, 0, 0, w, h);
+    g.fillStyle = "rgba(90, 58, 20, 0.13)"; g.fillRect(0, 0, w, 13); g.fillRect(0, h - 24, w, 1.2);
+    text(g, "STAND", w / 2, 50, '850 29px Archivo, Arial, sans-serif', "#2a1c0b");
+    text(g, "BY", w / 2, 76, '850 29px Archivo, Arial, sans-serif', "#2a1c0b");
+    fill(g, "#ff5a1f", w / 2 - 22, 97, 44, 25, 12.5);
+    text(g, "01", w / 2, 110.5, '600 16px "Martian Mono", Arial, sans-serif', "#0e1116");
+  };
+  const paper = std(kraft, 0.9, 0, { side: THREE.DoubleSide });
+  const faces = [1, -1].map((side) => { const f = sheet(W, H, 5, print, { roughness: 0.9, side: THREE.DoubleSide }); f.position.set(0, y, (side * D) / 2); f.rotation.y = side > 0 ? 0 : Math.PI; f.castShadow = true; return f; });
+  group.add(...faces);
+  for (const side of [1, -1]) { // each side is folded inwards down its middle
+    for (const half of [1, -1]) { const w = Math.hypot(D / 2, 9), s = part(new THREE.PlaneGeometry(w, H), paper, side * (W / 2 - 4.5), y, (half * D) / 4); s.rotation.y = Math.PI / 2 + Math.atan2(9, D / 2) * side * half; group.add(s); }
+  }
+  const base = part(new THREE.PlaneGeometry(W, D), paper, 0, top - H, 0); base.rotation.x = Math.PI / 2;
+  // two boxes sent along with the order
+  group.add(base, part(box(52, 40, 20, 3), std("#c4d8ff", 0.6), -26, top - 6, 2), part(box(46, 52, 16, 3), std("#2340ff", 0.5), 27, top - 9, -6));
+  const cord = std("#8a6238", 0.8);
+  for (const z of [D / 2 - 1, -D / 2 + 1]) {
+    const c = new THREE.CatmullRomCurve3([[-30, top - 9, z], [-28, top + 22, z * 0.75], [0, -3, 0], [28, top + 22, z * 0.75], [30, top - 9, z]].map((p) => new THREE.Vector3(...p)));
+    group.add(part(new THREE.TubeGeometry(c, 40, 2.6, 10), cord));
+  }
+  Promise.all(['850 29px Archivo', '600 16px "Martian Mono"'].map((f) => document.fonts?.load?.(f))).then(() => faces.forEach((f) => f.again())).catch(() => {});
+  return { group, com: 128, length: 214, half: 68, twist: 0.9, rope: { color: "#0e1116", radius: 2 } };
+}
+
 /* Back soon: the sign from a shop door. Its little clock shows when the site opens */
 function sign() {
   const group = new THREE.Group();
@@ -265,4 +295,4 @@ function sign() {
   } };
 }
 
-export const MAKE = { book, wisteria, phone, picture, clock, sign };
+export const MAKE = { book, wisteria, phone, picture, clock, bag, sign };

@@ -22,6 +22,7 @@ import useFonts from "./designs/useFonts";
 import "./designs/softlaunch/shared.css";
 import "./designs/afterhours/shared.css";
 import "./designs/mainline/shared.css";
+import "./designs/standby/shared.css";
 import useDesign from "./designs/useDesign";
 import { useBackSoon } from "./lib/backSoon";
 import { connectPreview, isPreview } from "./lib/preview";
@@ -30,6 +31,11 @@ import { startTracking, watchDoor } from "./lib/tracker";
 
 const BackSoon = lazy(() => import("./designs/soon/BackSoon.jsx"));
 const Door = lazy(() => import("./designs/door/Door.jsx"));
+
+// when the graphics card drops a 3D picture, browsers paint it solid white: show the page behind it until it is back
+const hide = (on) => (e) => { if (e.target.style) e.target.style.visibility = on ? "hidden" : ""; };
+window.addEventListener("webglcontextlost", hide(true), true);
+window.addEventListener("webglcontextrestored", hide(false), true);
 
 /** Sits next to a design that loads by itself and tells when it is there. */
 function Ready({ onReady }) {

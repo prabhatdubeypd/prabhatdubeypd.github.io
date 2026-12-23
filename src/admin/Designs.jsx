@@ -5,13 +5,14 @@ import { FIELDS as murasaki } from "../designs/murasaki/copy";
 import { FIELDS as softlaunch } from "../designs/softlaunch/copy";
 import { FIELDS as afterhours } from "../designs/afterhours/copy";
 import { FIELDS as mainline } from "../designs/mainline/copy";
+import { FIELDS as standby } from "../designs/standby/copy";
 import { DAYS, designNow } from "../lib/week";
 import { useContent } from "./content";
 import Preview from "./Preview";
 import { Panel, Seg, Switch } from "./ui";
 import Week from "./Week";
 
-const OPTIONS = { murasaki, softlaunch, afterhours, mainline }; // designs with wording or switches of their own
+const OPTIONS = { murasaki, softlaunch, afterhours, mainline, standby }; // designs with wording or switches of their own
 
 export default function Designs() {
   const { draft, saved, set, tables } = useContent();

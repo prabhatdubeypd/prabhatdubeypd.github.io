@@ -41,9 +41,13 @@ export default function Swing({ ref, left, right, first, info, rest, words = "[d
       if (off) return;
       own = new Stage(host.current, (sim, W, H) => {
         if (side.current) side.current.style.clipPath = leftOf(sim.P, sim.theta, W, H);
-        if (!own?.gl && line.current) line.current.style.transform = `translate(${sim.P.x}px, ${sim.P.y}px) rotate(${-sim.theta}rad)`;
+        if ((!own?.gl || !line.current?.hidden) && line.current) line.current.style.transform = `translate(${sim.P.x}px, ${sim.P.y}px) rotate(${-sim.theta}rad)`;
       });
       if (!own.gl) line.current.hidden = false;
+      // the graphics card can drop out for a moment: a plain line holds the place until three.js has it back
+      const lost = (on) => () => { if (line.current && own.gl) line.current.hidden = !on; };
+      own.canvas.addEventListener("webglcontextlost", lost(true));
+      own.canvas.addEventListener("webglcontextrestored", lost(false));
       stage.current = own;
       own.setRest(!!root.current.dataset.rest);
       measure();

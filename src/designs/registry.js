@@ -2,6 +2,7 @@ import { lazy } from "react";
 import InkLoader from "./InkLoader";
 import LineLoader from "./LineLoader";
 import NightLoader from "./NightLoader";
+import QueueLoader from "./QueueLoader";
 import SoftLoader from "./SoftLoader";
 
 /* Every full design of the site. To add one: build it in its own folder, add a line here and one in
@@ -46,6 +47,14 @@ export const DESIGNS = [
     swatch: ["#1746c2", "#ffc917", "#d8321c"],
     load: () => import("./mainline/MainLine.jsx"),
     Loader: LineLoader,
+  },
+  {
+    id: "standby",
+    name: "Standby",
+    note: "Projects queue in winter coats",
+    swatch: ["#e7eaec", "#2340ff", "#ff5a1f"],
+    load: () => import("./standby/Standby.jsx"),
+    Loader: QueueLoader,
   },
 ].map((d) => (d.load ? { ...d, View: lazy(d.load) } : d));
 
