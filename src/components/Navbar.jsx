@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
 import { useData } from "../context/DataContext";
 import { tx } from "../lib/i18n";
+import PipMark from "./PipMark";
 import Bell from "./Bell";
 import GamesBanner from "./GamesBanner";
 import { prefetchGames } from "../lib/games";
@@ -88,7 +89,7 @@ export default function Navbar() {
     { key: "sec:home", label: t("home"), href: "#home" },
     ...categories.map((c) => ({ key: `book:${c.id}`, label: tx(c.name, lang), href: "#projects", book: c.id })),
     { key: "sec:story", label: t("story"), href: "#story" },
-    { key: "sec:contact", label: t("contact"), href: "#contact" }, { key: "sec:lab", label: "Lab", href: "https://lab.prabhatdubey.com" },
+    { key: "sec:contact", label: t("contact"), href: "#contact" }, { key: "sec:lab", label: <PipMark />, href: "https://lab.prabhatdubey.com" },
   ];
 
   // an open book wins over the scroll position
@@ -185,7 +186,7 @@ export default function Navbar() {
       </div>
 
       {menu && (
-        <nav className="border-t border-line bg-bg px-6 py-4 xl:hidden">
+        <nav aria-label="Menu" className="border-t border-line bg-bg px-6 py-4 xl:hidden">
           <ul className="space-y-3 text-sm">
             {items.map((it) => (
               <li key={it.key}>

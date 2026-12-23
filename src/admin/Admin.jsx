@@ -107,7 +107,7 @@ function Console({ night, setNight }) {
   const actions = useMemo(() => [
     ...(dirty.length ? [{ name: "Save and publish", run: () => saver.current() }] : []),
     { name: "Record a video", run: () => go("video") }, { name: "Check the site now", run: () => { go("health"); health.run(); } },
-    { name: night ? "Turn night vision off" : "Turn night vision on", run: () => setNight(!night) }, { name: "Open the site in a new tab", run: () => window.open("/", "_blank", "noopener") }, { name: "Open the Lab", run: () => window.open("https://lab.prabhatdubey.com", "_blank", "noopener") },
+    { name: night ? "Turn night vision off" : "Turn night vision on", run: () => setNight(!night) }, { name: "Open the site in a new tab", run: () => window.open("/", "_blank", "noopener") }, { name: "Open Pip Lab", run: () => window.open("https://lab.prabhatdubey.com", "_blank", "noopener") },
   ], [dirty.length, go, health.run, night, setNight]); // eslint-disable-line react-hooks/exhaustive-deps
   const closed = soonState(saved.site_settings[0].design_options?.maintenance || {}, now) === "soon";
   const fresh = inbox.filter((m) => !m.seen).length;

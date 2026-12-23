@@ -44,3 +44,4 @@ html, body {
 }
 
 html { scrollbar-gutter: stable; }
+.pip-mark { display: inline-flex; align-items: center; gap: 9px; vertical-align: middle; } .pip-mark img { width: 28px; height: 28px; max-width: none; margin: -5px 0; display: block; } .pip-mark > span { display: none; } nav[aria-label="Menu"] .pip-mark > span { display: inline; }

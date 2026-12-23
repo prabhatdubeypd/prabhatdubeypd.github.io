@@ -24,6 +24,7 @@ html:has(.dr:not([data-leaving-door])) { overflow: hidden; scrollbar-gutter: aut
 .dr-me i { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--bg); color: var(--ink); font-style: normal; font-weight: 800; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); }
 .dr-round { display: grid; place-items: center; width: 46px; transition: background 0.2s; }
 .dr-round:hover, .dr-any:hover { background: #34363b; }
+.dr-pip { overflow: hidden; background: #dfff4f; } .dr-pip img { width: 100%; height: 100%; display: block; transition: transform 0.25s; } .dr-pip:hover { background: #dfff4f; } .dr-pip:hover img { transform: scale(1.1); }
 .dr-hire { padding: 0 19px; background: #fff; color: #131416; transition: background 0.2s; }
 .dr-hire:hover, .dr-open:hover { background: #ffe27a; }
 

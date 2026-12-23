@@ -1,3 +1,4 @@
+import pip from "../../assets/pip.svg";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Pause, Play, Shuffle } from "lucide-react";
 import HireModal from "../../components/HireModal";
@@ -100,7 +101,7 @@ export default function Door({ today, hide = [], onLook, onOpen, leaving }) {
       >
         <header className="dr-top" data-ui data-gone={going || undefined}>
           <b className="dr-me"><i aria-hidden="true">P</i>{name}</b>
-          <a className="dr-round" href="https://lab.prabhatdubey.com">Lab</a>
+          <a className="dr-round dr-pip" href="https://lab.prabhatdubey.com" title="Pip Lab"><img src={pip} alt="Pip Lab" /></a>
           <button type="button" className="dr-round" onClick={() => setRest(!rest)} aria-label={rest ? w.go : w.stop} title={rest ? w.go : w.stop}>{rest ? <Play size={17} /> : <Pause size={17} />}</button>
           <button type="button" className="dr-round" onClick={() => setLang(lang === "en" ? "hi" : "en")} aria-label={w.language} title={w.language}>{lang === "en" ? "हिं" : "EN"}</button>
           <button type="button" className="dr-hire" onClick={() => window.dispatchEvent(new CustomEvent("open-hire"))}>{w.hire}</button>
