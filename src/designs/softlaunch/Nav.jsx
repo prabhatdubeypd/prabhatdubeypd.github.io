@@ -19,7 +19,7 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", key);
   }, [menu]);
 
-  const links = [["#projects", t("projects")], ["#story", t("story")], ["#snippets", "Snippets"], ["#contact", t("contact")]];
+  const links = [["#projects", t("projects")], ["#story", t("story")], ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", "Lab"], ["#contact", t("contact")]];
   const openGames = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     window.dispatchEvent(new CustomEvent(games ? "open-king-games" : "open-king-card", { detail: { x: r.left + r.width / 2, y: r.bottom } }));

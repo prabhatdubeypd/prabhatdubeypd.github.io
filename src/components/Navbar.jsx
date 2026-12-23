@@ -88,7 +88,7 @@ export default function Navbar() {
     { key: "sec:home", label: t("home"), href: "#home" },
     ...categories.map((c) => ({ key: `book:${c.id}`, label: tx(c.name, lang), href: "#projects", book: c.id })),
     { key: "sec:story", label: t("story"), href: "#story" },
-    { key: "sec:contact", label: t("contact"), href: "#contact" },
+    { key: "sec:contact", label: t("contact"), href: "#contact" }, { key: "sec:lab", label: "Lab", href: "https://lab.prabhatdubey.com" },
   ];
 
   // an open book wins over the scroll position

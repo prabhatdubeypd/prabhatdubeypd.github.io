@@ -29,7 +29,7 @@ export default function Nav() {
   const links = [
     ["#story", t("story")],
     ["#projects", t("projects")],
-    ["#snippets", "Snippets"],
+    ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", "Lab"],
     ["#contact", t("contact")],
   ];
   const openCard = (e) => {

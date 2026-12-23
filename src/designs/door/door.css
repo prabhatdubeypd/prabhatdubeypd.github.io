@@ -58,7 +58,8 @@ html:has(.dr:not([data-leaving-door])) { overflow: hidden; scrollbar-gutter: aut
   .dr-name > div { max-width: 78vw; }
   .dr-big { font-size: calc(clamp(3.2rem, min(19vw, 15vh), 10rem) * var(--size)); }
 }
-@media (max-width: 430px) { .dr-me { padding-right: 13px; } .dr-me, .dr-hire { font-size: 16px; } .dr-hire { padding: 0 14px; } .dr-top { gap: 6px; } .dr-row small { padding: 1px 5px; } }
+.dr-hire { white-space: nowrap; }
+@media (max-width: 430px) { .dr-me { padding-right: 13px; } .dr-top .dr-me { padding-left: 13px; } .dr-top .dr-me i { display: none; } .dr-top .dr-round { width: 42px; flex: none; font-size: 15px; } .dr-me, .dr-hire { font-size: 16px; } .dr-hire { padding: 0 14px; } .dr-top { gap: 6px; } .dr-row small { padding: 1px 5px; } }
 @media (max-height: 520px) {
   .dr { --dock: 66px; }
   .dr-dock { flex-direction: row; } .dr-row img { display: none; } .dr-row li { flex-basis: auto; } .dr-row button { align-content: center; padding: 0 9px; }
@@ -67,3 +68,4 @@ html:has(.dr:not([data-leaving-door])) { overflow: hidden; scrollbar-gutter: aut
 }
 @media (prefers-reduced-motion: reduce) { .dr, .dr * { transition: none !important; } .dr-shot img { animation: none; } }
 .dr[data-going] { z-index: 90; }
+@media (max-width: 380px) { .dr-top { gap: 4px; } .dr-top .dr-round { width: 38px; font-size: 14px; } .dr-top .dr-me, .dr-top .dr-hire { padding: 0 10px; font-size: 14.5px; } }
