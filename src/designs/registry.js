@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import GrainLoader from "./GrainLoader";
 import InkLoader from "./InkLoader";
 import LineLoader from "./LineLoader";
 import NightLoader from "./NightLoader";
@@ -55,6 +56,14 @@ export const DESIGNS = [
     swatch: ["#e7eaec", "#2340ff", "#ff5a1f"],
     load: () => import("./standby/Standby.jsx"),
     Loader: QueueLoader,
+  },
+  {
+    id: "halide",
+    name: "Halide",
+    note: "Grains of light take a new shape as you scroll",
+    swatch: ["#03060a", "#3ee5a2", "#5b49ff"],
+    load: () => import("./halide/Halide.jsx"),
+    Loader: GrainLoader,
   },
 ].map((d) => (d.load ? { ...d, View: lazy(d.load) } : d));
 

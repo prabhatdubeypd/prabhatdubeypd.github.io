@@ -55,6 +55,7 @@ export default function HireModal() {
       setAuto(!!e.detail?.auto);
       setMode("form");
       if (e.detail?.topic) setF((s) => ({ ...s, topic: e.detail.topic })); // the visitor already picked a kind of work
+      if (e.detail?.name || e.detail?.email) setF((s) => ({ ...s, name: e.detail.name || s.name, email: e.detail.email || s.email })); // already typed on the page
       setOpen(true);
     };
     const w = () => {

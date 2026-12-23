@@ -256,6 +256,47 @@ function bag() {
   return { group, com: 128, length: 214, half: 68, twist: 0.9, rope: { color: "#0e1116", radius: 2 } };
 }
 
+/* Halide: a roll of film with its first frames pulled out */
+function film() {
+  const group = new THREE.Group();
+  const [R, H, top] = [38, 112, -40], y = top - H / 2, black = std("#0b0d10", 0.35, 0.4), metal = std("#aeb6ba", 0.3, 1);
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 560;
+  const g = c.getContext("2d", { willReadFrequently: true }), map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const print = () => {
+    const lights = g.createLinearGradient(0, 0, 0, 560);
+    lights.addColorStop(0, "#5b49ff"); lights.addColorStop(1, "#241c9c");
+    g.fillStyle = lights; g.fillRect(0, 0, 1200, 560);
+    g.fillStyle = "#03060a"; g.fillRect(0, 392, 1200, 168);
+    for (const x of [-300, 300, 900]) { // the seam faces the visitor
+      g.save(); g.translate(x + 300, 206); g.rotate(-Math.PI / 2); text(g, "Halide", 0, 4, "400 112px Geist, Arial, sans-serif", "#f4f8f6"); g.restore();
+      text(g, "P", x + 300, 478, "500 104px Geist, Arial, sans-serif", "#3ee5a2");
+    }
+    map.needsUpdate = true;
+  };
+  print();
+  document.fonts?.load?.("400 112px Geist").then(print).catch(() => {});
+  group.add(part(new THREE.CylinderGeometry(R, R, H, 56, 1, true), std("#ffffff", 0.35, 0.15, { map }), 0, y, 0));
+  for (const [yy, r, h, mat] of [[top, R + 2.5, 7, black], [top - H, R + 2.5, 7, black], [top + 9, 13, 14, metal], [top - H - 7, 13, 9, black]]) group.add(part(new THREE.CylinderGeometry(r, r, h, 48), mat, 0, yy, 0));
+  const eye = part(ring(9, 2.2), metal, 0, top + 23, 0); // the ring it is tied by
+  group.add(eye, part(box(14, H - 4, 13, 2), black, R + 1, y, R * 0.42));
+  // the strip: flat drawing bent along a soft curve
+  const [L, S] = [92, H - 14], strip = sheet(L, S, 5, (k, w, h) => {
+    fill(k, "#14171b", 0, 0, w, h);
+    k.globalCompositeOperation = "destination-out";
+    for (let x = 3; x < w - 4; x += 8.4) for (const yy of [4, h - 12]) fill(k, "#000", x, yy, 4.6, 7.4, 1.4);
+    k.globalCompositeOperation = "source-over";
+    [["#3ee5a2", "#0f4d3a"], ["#8d80ff", "#241c7d"]].forEach(([a, b], i) => { const q = k.createLinearGradient(0, 16, 0, h - 16); q.addColorStop(0, a); q.addColorStop(1, b); fill(k, q, 5 + i * 44, 16, 40, h - 32, 1.5); k.strokeStyle = "rgba(244,248,246,.9)"; k.lineWidth = 2; k.beginPath(); k.arc(25 + i * 44, h / 2, 11, 0, 7); k.stroke(); });
+  }, { side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, roughness: 0.3 });
+  const wide = new THREE.PlaneGeometry(L, S, 24, 1), pos = wide.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const k = (pos.getX(i) + L / 2) / L; pos.setZ(i, Math.sin(k * 2.3) * 13 - 4 * k); }
+  wide.computeVertexNormals();
+  strip.geometry.dispose(); strip.geometry = wide; strip.castShadow = true;
+  strip.position.set(R + 4 + L / 2, y, R * 0.42);
+  group.add(strip);
+  return { group, com: 100, length: 164, half: 92, twist: 0.9, rope: { color: "#03060a", radius: 1.8 } };
+}
+
 /* Back soon: the sign from a shop door. Its little clock shows when the site opens */
 function sign() {
   const group = new THREE.Group();
@@ -295,4 +336,4 @@ function sign() {
   } };
 }
 
-export const MAKE = { book, wisteria, phone, picture, clock, bag, sign };
+export const MAKE = { book, wisteria, phone, picture, clock, bag, film, sign };

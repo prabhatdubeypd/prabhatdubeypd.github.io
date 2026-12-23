@@ -1,0 +1,125 @@
+/* Halide: ink, paper, and the two lights the grains are made of. Loaded with the site, because the windows and pages
+   below also open outside the Halide page. */
+html[data-design="halide"] {
+  --hl-floor: #f1f3f2; --hl-glow: #ffffff; --hl-paper: #f6f8f7; --hl-solid: #ffffff; --hl-ink: #03060a; --hl-soft: #4a5256; --hl-line: rgba(3, 6, 10, 0.17); --hl-tint: rgba(3, 6, 10, 0.08); --hl-blue: #4a3af0; --hl-focus: #4a3af0;
+  --hl-font: "Geist", "Anek Devanagari", system-ui, sans-serif; --hl-mono: "Geist Mono", "Anek Devanagari", ui-monospace, monospace;
+  --c-bg: var(--hl-floor) !important; --c-text: var(--hl-ink) !important; --c-surface: var(--hl-solid) !important; --c-line: var(--hl-line) !important;
+  --c-nav: var(--hl-paper) !important; --c-btn: var(--hl-ink) !important; --c-btn-ink: var(--hl-paper) !important; --c-accent: var(--hl-blue) !important;
+  --kg-page: var(--hl-floor); --kg-bar: #3ee5a2;
+  scrollbar-gutter: auto; background: var(--hl-floor);
+}
+html.dark[data-design="halide"] {
+  --hl-floor: #0b1118; --hl-glow: #16202a; --hl-paper: #101820; --hl-solid: #16202a; --hl-ink: #eef1f6; --hl-soft: #aab2c0; --hl-line: rgba(238, 241, 246, 0.2); --hl-tint: rgba(238, 241, 246, 0.1); --hl-blue: #aaa1ff; --hl-focus: #3ee5a2;
+}
+
+html[data-design="halide"] {
+  & [data-skin] {
+    --kg-gold: linear-gradient(#3ee5a2, #3ee5a2); --kg-gold-ink: #03060a; --kg-fg: var(--hl-ink); --kg-hi: var(--hl-ink); --kg-g: 3 6 10;
+    font-family: var(--hl-font);
+    & .font-serif { font-family: inherit; font-weight: 400; letter-spacing: -0.015em; }
+    & .font-mono { font-family: inherit; }
+    & .uppercase { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+    & :focus-visible { outline: 3px solid var(--hl-focus); outline-offset: 2px; }
+  }
+  &.dark [data-skin] { --kg-g: 238 241 246; }
+  &:lang(hi) [data-skin] .font-serif { letter-spacing: 0; }
+
+  /* windows: hire form, share, privacy. Each is headed by a dark strip lit by the two lights */
+  & [data-skin="window"] {
+    & > .fixed { backdrop-filter: none; background: rgba(5, 14, 22, 0.76); }
+    & > .relative { padding: 22px; border: 0; border-radius: 18px; background: var(--hl-solid); box-shadow: 0 0 0 1px var(--hl-line); }
+    & [data-head] { margin: -10px -10px 22px; padding: 24px 66px 20px 24px; border-radius: 14px; background: radial-gradient(80% 130% at 0 0, rgba(62, 229, 162, 0.3), transparent 65%), radial-gradient(80% 150% at 100% 100%, rgba(91, 73, 255, 0.55), transparent 70%), #03060a; color: #f4f8f6; --c-text: #f4f8f6; --c-line: rgba(255, 255, 255, 0.3); --c-btn: #3ee5a2; --c-btn-ink: #03060a; }
+    & [data-head] p { color: #d5dedb; }
+    & [data-head] h3 { max-width: 13em; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.05; text-wrap: balance; }
+    & [data-head] p { opacity: 1; font-size: 16px; }
+    & button[class*="absolute right-4"] { width: 40px; height: 40px; border: 0; border-radius: 50%; z-index: 1; background: #3ee5a2; color: #03060a; }
+    & h4 { font-size: 17px; font-weight: 500; }
+    & label { opacity: 0.95; }
+    & input:not([aria-hidden]), & textarea { border: 0; border-radius: 9px; font-size: 16px; background: var(--hl-tint); box-shadow: inset 0 0 0 2px transparent; }
+    & input:focus, & textarea:focus { box-shadow: inset 0 0 0 3px var(--hl-focus); outline: none; }
+    & button[class*="px-3.5"], & button[class*="px-3 "], & button[class*="px-4"] { min-height: 42px; font-size: 15px; border-radius: 6px; }
+    & [type="submit"] { box-shadow: none; border-radius: 6px; font-weight: 500; font-size: 17px; min-height: 56px; background: #3ee5a2; color: #03060a; }
+    & [data-emoji] { display: none; }
+  }
+  & [data-share-modal] > .relative { max-width: 30rem; }
+
+  /* the bars that slide in */
+  & [data-skin="note"] {
+    --c-bg: #ffffff; --c-text: #03060a; --c-line: rgba(3, 6, 10, 0.25); --c-btn: #03060a; --c-btn-ink: #fff; --c-accent: #4a3af0;
+    & p { opacity: 1; }
+    & button[class*="px-"] { min-height: 40px; font-size: 15px; font-weight: 500; border-radius: 6px; }
+  }
+  & [data-skin="note"][role="dialog"], & [data-skin="note"]:not([role="dialog"]) > div { border: 0; border-left: 4px solid #3ee5a2; border-radius: 14px; box-shadow: 0 14px 40px rgba(5, 14, 22, 0.35); backdrop-filter: none; background: #fff; color: #03060a; }
+
+  /* the chat */
+  & [data-skin="fab"] {
+    --kg-panel: #ffffff; --kg-fg: #03060a; --kg-g: 3 6 10;
+    & button { background: #3ee5a2 !important; color: #03060a !important; box-shadow: 0 8px 22px rgba(3, 6, 10, 0.28) !important; }
+    & .animate-ping { display: none; }
+  }
+  & [data-skin="chat"] {
+    --kg-panel: var(--hl-solid); --kg-pill: var(--hl-tint); --kg-bubble: color-mix(in srgb, var(--hl-ink) 9%, var(--hl-solid));
+    box-shadow: 0 0 0 1px var(--hl-line), 0 24px 60px rgba(5, 14, 22, 0.35) !important;
+    & [data-head] { background: radial-gradient(80% 130% at 0 0, rgba(62, 229, 162, 0.3), transparent 65%), radial-gradient(80% 150% at 100% 100%, rgba(91, 73, 255, 0.55), transparent 70%), #03060a; color: #3ee5a2; border: 0 !important; --kg-gold: linear-gradient(#3ee5a2, #3ee5a2); --kg-gold-ink: #03060a; --kg-g: 213 222 219; --kg-fg: #3ee5a2; --kg-hi: #3ee5a2; }
+    & [data-head] .h-9 { border-radius: 50%; background: #3ee5a2 !important; color: #03060a !important; }
+    & [data-head] .uppercase { font-size: 13px; opacity: 1; }
+    & [data-head] .bg-green-400 { background: #6fe39f; box-shadow: none !important; }
+    & [data-head] ~ div .rounded-2xl, & [data-head] ~ div .rounded-full { box-shadow: none !important; }
+    & [data-head] ~ div button { background: var(--hl-ink) !important; color: var(--hl-paper) !important; border-radius: 6px; font-size: 15px; min-height: 40px; }
+    & .rounded-2xl { font-size: 16px; }
+    & form p { font-size: 13px; opacity: 0.9; }
+    & form input { font-size: 16px; }
+    & form input:focus-visible { outline: none; }
+  }
+}
+@media (min-width: 1000px) { html[data-design="halide"] [aria-label="Cookie consent"] { left: auto; right: 84px; margin: 0; width: min(440px, 40vw); } }
+
+/* snippets: a dark print in a lit frame */
+html[data-design="halide"] .hl-snippets {
+  overflow: hidden;
+  --kg-gold: linear-gradient(#3ee5a2, #3ee5a2); --kg-gold-ink: #03060a; --kg-g: 238 241 246; --kg-hi: #3ee5a2; --kg-fg: #eef1f6; --kg-panel: #03060a; --kg-tray: radial-gradient(60% 90% at 0 0, rgba(62, 229, 162, 0.6), transparent 70%), radial-gradient(70% 110% at 100% 100%, rgba(91, 73, 255, 0.8), transparent 70%), #0a1420; --kg-code: #101820;
+  & [data-head] > p:first-child, & [data-tray] > [aria-hidden], & .group > [aria-hidden] { display: none; }
+  & h2 { font-family: var(--hl-font); font-weight: 400; font-size: clamp(2.3rem, 5.4vw, 5.4rem); line-height: 0.98; letter-spacing: -0.035em; }
+  & [data-head] p { font-size: 18px; }
+  & h3 { font-family: var(--hl-font); font-weight: 500; font-size: clamp(18px, 1.5vw, 23px); letter-spacing: 0; }
+  & [data-filters] button { min-height: 44px; border-radius: 9px; font: 600 15px var(--hl-font); letter-spacing: 0; box-shadow: none !important; }
+  & [data-filters] button:not([style*="kg-gold"]) { background: var(--hl-tint) !important; color: var(--hl-ink) !important; }
+  & [data-tray] { max-width: 64rem; padding: clamp(10px, 1.6vw, 22px); border-radius: 24px; box-shadow: none !important; color: #fff; }
+  & [data-tray] .max-w-2xl { max-width: none; }
+  & .group { box-shadow: none !important; border-radius: 11px; }
+  & .group header .font-mono { font-size: 13px; letter-spacing: 0; font-family: var(--hl-font); }
+  & .group button { font-size: 14px; min-height: 38px; border-radius: 8px; }
+  & .group > div { background: #101820 !important; box-shadow: none !important; }
+  & pre { font-size: 14px; }
+  & .group > p { font-size: 15px; opacity: 0.95; padding: 4px 20px 16px !important; }
+  & [data-tray] > .border-t { border: 0; --kg-pill: #03060a; --kg-gold: linear-gradient(#3ee5a2, #3ee5a2); --kg-gold-ink: #03060a; }
+  & [data-tray] > .border-t button { min-height: 42px; border-radius: 9px; font-size: 14px; box-shadow: none !important; }
+  & [data-tray] > .border-t div button { min-width: 36px; font-weight: 500; }
+  & [data-tray] > .border-t div button:not([style*="kg-gold"]) { color: #fff !important; }
+  & [data-tray] > .mt-2 { --kg-hi: #fff; }
+  & [data-tray] > .mt-2 span { opacity: 1; font-size: 13px; letter-spacing: 0; text-transform: none; box-shadow: none !important; }
+}
+html[data-design="halide"]:lang(hi) .hl-snippets h2 { letter-spacing: 0; line-height: 1.2; }
+
+/* the links page: the photo on a lit plate, the name in light letters */
+html[data-design="halide"] [data-skin="links"] {
+  --kg-panel: var(--hl-solid); --kg-pill: transparent; --kg-gold: linear-gradient(#3ee5a2, #3ee5a2); --kg-gold-ink: #03060a;
+  & .lb-dust, & .lb-sheen { display: none; }
+  & [data-photo] { width: 176px; height: 176px; }
+  & [data-photo] .lb-spin { inset: 0; border-radius: 14px; background: #03060a !important; filter: none !important; animation: none; }
+  & [data-photo] > div + div { inset: 0; border-radius: 14px; background: radial-gradient(70% 60% at 25% 15%, rgba(62, 229, 162, 0.9), transparent 65%), radial-gradient(80% 70% at 85% 90%, rgba(91, 73, 255, 0.85), transparent 68%), #061024 !important; box-shadow: 0 0 0 6px var(--hl-floor), 0 0 0 7px var(--hl-line) !important; }
+  & [data-photo] img { padding: 0 !important; border-radius: 14px; }
+  & h1 { margin-top: 26px; background: none !important; color: var(--hl-ink) !important; -webkit-text-fill-color: var(--hl-ink); font-size: clamp(2.1rem, 10vw, 3.2rem); font-weight: 400 !important; line-height: 0.96; letter-spacing: -0.04em; }
+  & h1 + p { font-size: 17px; opacity: 1 !important; }
+  & [data-row] { min-height: 74px; border-radius: 10px; box-shadow: 0 0 0 1px var(--hl-line) !important; }
+  & [data-row] b { font-size: 19px; font-weight: 500; }
+  & [data-row] b + span { font-size: 15px; opacity: 0.95; }
+  & [data-row="main"] { --kg-hi: #03060a; box-shadow: none !important; }
+  & [data-row="main"] > .grid { background: #03060a !important; color: #3ee5a2 !important; }
+  & [data-row="link"] > .grid { background: #4a3af0 !important; color: #fff !important; box-shadow: none !important; }
+  & button.h-11 { box-shadow: none !important; }
+  & main > p:last-child { font-size: 14px; opacity: 0.95; }
+}
+html[data-design="halide"]:lang(hi) [data-skin="links"] h1 { line-height: 1.3; }
+/* words stand right beside the chat button here: the button stays, its bubble goes */
+html[data-design="halide"] [data-skin="fab"] .absolute.whitespace-nowrap { display: none; }

@@ -6,6 +6,7 @@ import { tx } from "../../lib/i18n";
 import { put, useTick } from "../afterhours/hooks";
 import { fire } from "../afterhours/works";
 import Clip from "../Clip";
+import Fit from "../Fit";
 import { boxOf, clamp, useReducedMotion } from "../motion";
 import { Board, Screen } from "./parts";
 import { paintOf } from "./worlds";
@@ -13,7 +14,7 @@ import { paintOf } from "./worlds";
 /** What is seen through a carriage window: the project running, its photo, or its drawing. */
 function View({ p, i }) {
   const { lang } = useSettings();
-  return <span className={`ml-pane ${p.device === "phone" ? "is-tall" : ""}`}><Screen p={p} i={i} />{p.video && <Clip src={p.video} label={tx(p.title, lang)} />}</span>;
+  return <Fit className={`ml-pane ${p.device === "phone" ? "is-tall" : ""}`}><Screen p={p} i={i} />{p.video && <Clip src={p.video} label={tx(p.title, lang)} />}</Fit>;
 }
 
 /** One category fills the screen: its station board, what it covers, and a train with a carriage for each project. */

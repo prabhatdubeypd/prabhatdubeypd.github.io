@@ -113,7 +113,7 @@ html:lang(hi) .mk-name { letter-spacing: 0; line-height: 1.2; margin-right: 0; }
 .mk-piece { display: grid; gap: 40px; align-items: center; margin-top: 14vh; }
 @media (min-width: 900px) { .mk-piece { grid-template-columns: repeat(12, 1fr); } .mk-piece .mk-art { grid-column: 1 / 6; } .mk-piece .mk-cap { grid-column: 7 / 12; } .mk-piece.is-flip .mk-art { grid-column: 8 / 12; grid-row: 1; } .mk-piece.is-flip .mk-cap { grid-column: 2 / 7; grid-row: 1; } }
 .mk-art button { display: block; width: 100%; }
-.mk-art img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.mk-art img { width: 100%; height: auto; aspect-ratio: auto 3 / 4; }
 .mk-art .is-card { background: var(--mk-paper-deep); box-shadow: 0 30px 60px -30px rgb(35 31 29 / 0.45); }
 .dark .mk-art .is-card { filter: brightness(0.86); }
 .mk-facts { display: grid; gap: 4px; margin-top: 18px; font-style: italic; }

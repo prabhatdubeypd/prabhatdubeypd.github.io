@@ -94,9 +94,9 @@
 .ml-stops:not([data-on="1"]) .ml-flaps i { opacity: 0; }
 @keyframes ml-flap { 0% { transform: rotateX(-92deg); opacity: 0; } 55% { transform: rotateX(28deg); opacity: 1; } 100% { transform: none; } }
 .ml-peek { position: sticky; top: 100px; display: grid; justify-self: center; width: 100%; padding: 10px; border-radius: 16px; background: #22323e; animation: ml-peek 0.45s var(--out) both; }
-.ml-peek .ml-screen { width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top; border-radius: 8px; }
+.ml-peek .ml-screen { width: 100%; height: auto; object-fit: contain; border-radius: 8px; }
 .ml-peek.is-tall { width: min(100%, 290px); }
-.ml-peek.is-tall .ml-screen { aspect-ratio: 0.5; max-height: 66vh; }
+.ml-peek.is-tall .ml-screen { max-height: 66vh; }
 @keyframes ml-peek { from { transform: translateX(40px) rotate(2deg); opacity: 0; } }
 
 /* the app that builds itself */
@@ -141,9 +141,10 @@
 .ml-car::after, .ml-engine::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -20px; height: 26px; background: radial-gradient(circle at 13px 13px, #cfd9de 5px, var(--coal) 5.6px 12.5px, transparent 13px) 0 0 / 26px 26px no-repeat, radial-gradient(circle at 13px 13px, #cfd9de 5px, var(--coal) 5.6px 12.5px, transparent 13px) 100% 0 / 26px 26px no-repeat; z-index: -1; }
 .ml-train { isolation: isolate; }
 .ml-car > b { align-self: end; padding: 0 4px; height: 40px; line-height: 40px; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ml-pane { position: relative; display: block; height: calc(100% - 18px); aspect-ratio: 1.6; border-radius: 10px; overflow: hidden; background: #22323e; }
-.ml-pane.is-tall { aspect-ratio: 0.78; }
-.ml-pane > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ml-pane { position: relative; display: block; height: calc(100% - 18px); aspect-ratio: var(--fit, 1.6); border-radius: 10px; overflow: hidden; background: #22323e; }
+@media (max-width: 860px) { .ml-pane { max-width: 72vw; } }
+.ml-pane.is-tall { aspect-ratio: var(--fit, 0.78); }
+.ml-pane > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .ml-pane > canvas { object-fit: cover; object-position: top; } .ml-pane > [data-shown] { background: #22323e; }
 .ml-engine { width: 190px; border-radius: 84px 20px 10px 10px; background: linear-gradient(#fff 0 0) 0 calc(100% - 52px) / 100% 8px no-repeat, var(--loco); color: var(--loco-ink); align-content: center; justify-items: center; }
 .ml-engine b { font-size: 5rem; font-weight: 800; line-height: 0.9; }
 .ml-engine small { font-size: 17px; font-weight: 650; margin-bottom: 40px; }
@@ -240,7 +241,7 @@
 .ml-shown { position: relative; --r: 1.6; width: min(100cqw, calc(100cqh * var(--r))); aspect-ratio: var(--r); border-radius: 14px; overflow: hidden; border: 9px solid var(--coal); background: var(--coal); animation: ml-peek 0.5s var(--out) both; }
 .dark .ml-shown { border-color: #2c3f4d; }
 .ml-shown.is-drawn.is-tall { --r: 0.4706; }
-.ml-shown > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ml-shown > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .ml-shown > [data-shown] { background: var(--coal); }
 .ml-label { display: grid; gap: 14px; justify-items: start; }
 .ml-label .ml-lede { font-size: 18px; }
 .ml-made { color: var(--ml-soft); font-weight: 550; }
@@ -250,7 +251,7 @@
 .ml-room-foot { display: flex; align-items: center; gap: 18px; padding: 14px var(--pad); background: var(--ml-solid); }
 .ml-strip { position: relative; flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px; }
 .ml-strip button { flex: none; border-radius: 8px; overflow: hidden; opacity: 0.65; }
-.ml-strip .ml-screen { width: 92px; height: 58px; object-fit: cover; object-position: top; }
+.ml-strip .ml-screen { width: 92px; height: 58px; object-fit: contain; }
 .ml-strip [aria-current="true"] { opacity: 1; box-shadow: 0 0 0 4px var(--yellow); }
 
 @media (max-width: 1080px) { .ml-nav-links { display: none; } .ml-nav-tools .ml-nav-toggle { display: grid; } }

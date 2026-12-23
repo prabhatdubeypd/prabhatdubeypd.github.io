@@ -105,9 +105,10 @@ export function drawScreen(g, W, H, p, paint) {
   BODY[kind](g, W, H - head, u, colors);
   g.restore();
 }
-/** Fits a photo over the whole screen, from its top edge, like a page that has just opened. */
+/** Shows a whole photo on the screen, with dark glass left over where its shape differs. */
 export function drawPhoto(g, W, H, img) {
-  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const s = Math.min(W / img.naturalWidth, H / img.naturalHeight);
   const [w, h] = [img.naturalWidth * s, img.naturalHeight * s];
-  g.drawImage(img, (W - w) / 2, Math.min(0, (H - h) * 0.12), w, h);
+  g.fillStyle = "#10171d"; g.fillRect(0, 0, W, H);
+  g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
 }

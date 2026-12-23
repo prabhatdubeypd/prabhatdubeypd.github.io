@@ -36,6 +36,6 @@ export default function Clip({ src, muted = true, label, onRatio, onReady, onFai
   }, [load, seen, still]);
   return (
     <video ref={ref} src={load ? src : undefined} muted loop playsInline preload={load ? "metadata" : "none"} aria-label={label}
-      onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) onRatio?.(v.videoWidth / v.videoHeight); }} onLoadedData={onReady} onError={onFail} />
+      onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) onRatio?.(v.videoWidth / v.videoHeight); }} onLoadedData={(e) => { e.currentTarget.dataset.shown = ""; onReady?.(e); }} onError={onFail} />
   );
 }

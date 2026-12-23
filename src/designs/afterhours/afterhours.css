@@ -44,13 +44,11 @@ p.ah-rv, ul.ah-rv { display: block; }
 .ah-chips button[aria-pressed="true"] { background: var(--ah-ink); color: var(--ah-paper); }
 .ah-chips small { margin-left: 7px; font-size: 13px; opacity: 0.7; }
 .ah-panel { background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
-.ah-cover { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.ah-cover { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
 .ah-mat { position: relative; container-type: inline-size; overflow: hidden; color: #14110e; }
 .ah-mat b { position: absolute; left: 7cqw; top: 6cqw; right: 7cqw; font-size: 12.5cqw; font-weight: 600; line-height: 1.02; letter-spacing: -0.045em; }
-.ah-mat img { position: absolute; left: 7%; right: 7%; bottom: 7cqw; width: 86%; border-radius: 3.5cqw; box-shadow: 0 0 0 1px rgba(20, 17, 14, 0.16); }
-.ah-mat.is-tall img { left: 24%; width: 52%; bottom: auto; top: 36cqw; }
-.ah-mat.is-bare img { bottom: auto; top: 50%; transform: translateY(-50%); }
-.ah-mat.is-bare.is-tall img { top: 12%; transform: none; }
+.ah-mat img { position: absolute; left: 0; right: 0; bottom: 7cqw; margin: auto; max-width: 86%; max-height: calc(100% - 43cqw); border-radius: 3.5cqw; box-shadow: 0 0 0 1px rgba(20, 17, 14, 0.16); }
+.ah-mat.is-bare img { top: 0; bottom: 0; max-height: 86%; }
 html:lang(hi) .ah-mat b { letter-spacing: 0; line-height: 1.25; }
 .ah-empty { display: grid; place-content: center; justify-items: center; gap: 10px; width: 100%; height: 100%; padding: 12%; background: var(--ah-panel); color: var(--ah-ink); text-align: center; font-weight: 500; box-shadow: inset 0 0 0 2px var(--ah-line); border-radius: inherit; }
 
@@ -126,12 +124,12 @@ html:lang(hi) .ah-mat b { letter-spacing: 0; line-height: 1.25; }
 
 /* the big screen */
 .ah-screen-at { margin-top: clamp(20px, 4.5vh, 44px); }
-.ah-screen { position: relative; aspect-ratio: 2 / 1; max-height: 82vh; width: 100%; overflow: hidden; border-radius: clamp(16px, 2vw, 28px); background: #14110e; transform-origin: top; }
+.ah-screen { position: relative; aspect-ratio: 16 / 9; max-height: 82vh; width: 100%; overflow: hidden; border-radius: clamp(16px, 2vw, 28px); background: #14110e; transform-origin: top; }
 .ah-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .ah-slide[data-live] { opacity: 1; }
-.ah-slide :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ah-slide :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .ah-slide > [data-shown] { background: #14110e; }
 .ah-slide .is-moving { animation: ah-near 7s cubic-bezier(0.2, 0.6, 0.2, 1) both; transform-origin: 50% 0; }
-@keyframes ah-near { from { transform: scale(1.08); } }
+@keyframes ah-near { from { transform: scale(0.95); } }
 .ah-screen-top { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; }
 .ah-dots { display: flex; height: 40px; padding: 0 8px; border-radius: 99px; background: rgba(20, 17, 14, 0.8); }
 .ah-dots button { display: grid; place-items: center; width: 24px; }
@@ -160,7 +158,7 @@ html:lang(hi) .ah-mat b { letter-spacing: 0; line-height: 1.25; }
 .ah-say { position: absolute; z-index: 1; inset: 47% 0 auto; padding: 0 20px; pointer-events: none; }
 .ah-say p { max-width: 62rem; margin: auto; text-align: center; font-size: clamp(1.6rem, min(3.6vw, 6vh), 3.5rem); font-weight: 500; line-height: 1.17; letter-spacing: -0.035em; text-wrap: balance; }
 html:lang(hi) .ah-say p { letter-spacing: 0; line-height: 1.35; }
-.ah-chip-pic { display: inline-block; width: 1.3em; height: 0.82em; overflow: hidden; border-radius: 0.24em; vertical-align: -0.08em; }
+.ah-chip-pic :is(img, svg) { width: auto; } .ah-chip-pic { display: inline-block; height: 0.82em; overflow: hidden; border-radius: 0.24em; vertical-align: -0.08em; }
 .ah-face.is-words { display: flex; flex-direction: column; justify-content: space-between; padding: 9%; background: #f1ebe1; color: #14110e; }
 .ah-face.is-words b { font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; }
 .ah-face .ah-turn { position: absolute; inset: 0; transition: opacity 0.6s; }
@@ -299,7 +297,7 @@ html:lang(hi) .ah-feature-name { line-height: 1.3; top: 0; letter-spacing: 0; }
 .ah-poster .ah-drift { padding-top: clamp(16px, 4vh, 40px); }
 .ah-poster-word { display: flex; align-items: center; font-size: clamp(3.4rem, 9vw, 9rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.055em; white-space: nowrap; }
 html:lang(hi) .ah-poster-word { letter-spacing: 0; line-height: 1.4; }
-.ah-poster-word i { width: 1.05em; height: 0.68em; margin: 0 0.22em; overflow: hidden; border-radius: 0.16em; }
+.ah-poster-word i :is(img, svg) { width: auto; } .ah-poster-word i { flex: none; height: 0.68em; margin: 0 0.22em; overflow: hidden; border-radius: 0.16em; }
 .ah-dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 50%; background: #f1ebe1; } .ah-dot:nth-child(3n) { background: #14110e; color: #f1ebe1; } .ah-dot:nth-child(5n) { background: #ff6a3d; color: #14110e; }
 .ah-dot svg { width: 46%; height: 46%; }
 
@@ -337,7 +335,7 @@ html:lang(hi) .ah-poster-word { letter-spacing: 0; line-height: 1.4; }
 .ah-room-wall { display: grid; place-items: center; min-width: 0; min-height: 0; container-type: size; height: min(58vh, 72vw); }
 .ah-frame { --r: 1.6; position: relative; width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); overflow: hidden; border-radius: clamp(12px, 1.4vw, 22px); background: #14110e; box-shadow: 0 0 0 1px var(--ah-line), 0 26px 50px -30px rgba(0, 0, 0, 0.6); }
 .ah-frame.is-drawn { --r: 1; }
-.ah-frame > :is(img, video) { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; } .ah-frame > .is-under { position: absolute; inset: 0; object-fit: cover; }
+.ah-frame > :is(img, video) { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; } .ah-frame > .is-under { position: absolute; inset: 0; } .ah-frame > [data-shown] { background: #14110e; }
 .ah-label { align-self: center; } .ah-label .ah-h2 { font-size: clamp(2rem, 3.4vw, 3.4rem); }
 .ah-label .ah-lede { margin-top: 14px; } .ah-label .ah-made { margin-top: 14px; } .ah-label .ah-row { margin-top: 18px; }
 .ah-room-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 16px; padding: 12px clamp(14px, 3vw, 44px) 16px; background: var(--ah-paper); }

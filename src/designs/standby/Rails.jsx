@@ -6,6 +6,7 @@ import { tx } from "../../lib/i18n";
 import { useTick } from "../afterhours/hooks";
 import { fire } from "../afterhours/works";
 import Clip from "../Clip";
+import Fit from "../Fit";
 import { boxOf, useReducedMotion } from "../motion";
 import { useCopy } from "./copy";
 import { Screen } from "./parts";
@@ -60,7 +61,7 @@ function Rail({ c, no, onOpen }) {
           {c.works.map((p, i) => (
             <li key={p.id} style={{ "--k": 0.75 + ((i * 7) % 5) * 0.12, "--tilt": `${[-1.4, 0.9, -0.5, 1.6][i % 4]}deg` }}>
               <button type="button" className={`sb-hang is-${PAPER[(i + no * 2) % PAPER.length]} ${p.device === "phone" ? "is-tall" : ""}`} onClick={() => onOpen(p, c.id)}>
-                <span className="sb-shot"><Screen p={p} i={i + no} />{p.video && <Clip src={p.video} label={tx(p.title, lang)} />}</span>
+                <Fit className="sb-shot"><Screen p={p} i={i + no} />{p.video && <Clip src={p.video} label={tx(p.title, lang)} />}</Fit>
                 <b>{tx(p.title, lang)}</b>
                 <small>{[p.status === "live" && L("Live", "लाइव"), ...p.tags.slice(0, 3)].filter(Boolean).join(", ") || tx(p.desc, lang)}</small>
               </button>
