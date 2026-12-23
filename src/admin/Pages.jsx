@@ -3,7 +3,7 @@ import { Check, Copy, Download, Globe as World, HeartPulse, Mail, Sparkles, Tele
 import { designById } from "../designs/registry";
 import { designNow } from "../lib/week";
 import { askAI } from "./ai";
-import { CONTENT_TABLES, db, download, readAll, toCsv, upload } from "./api";
+import { CONTENT_TABLES, db, download, notPip, readAll, toCsv, upload } from "./api";
 import { useContent } from "./content";
 import { DAY, ago, country, sourceOf, time } from "./stats";
 import { Empty, Panel, Seg, Switch } from "./ui";
@@ -17,7 +17,7 @@ export function Overview({ inbox, go, openVisit, health }) {
   const [visits, setVisits] = useState([]);
   const [failed, setFailed] = useState("");
   const load = useCallback(() => {
-    readAll(() => db.from("site_visits").select("*").gte("started_at", new Date(Date.now() - 14 * DAY).toISOString()).order("started_at", { ascending: false }), 5000)
+    readAll(() => notPip(db.from("site_visits").select("*")).gte("started_at", new Date(Date.now() - 14 * DAY).toISOString()).order("started_at", { ascending: false }), 5000)
       .then((v) => { setVisits(v); setFailed(""); }, (e) => setFailed(e.message));
   }, []);
   useEffect(() => { load(); const id = setInterval(load, 20e3); return () => clearInterval(id); }, [load]);

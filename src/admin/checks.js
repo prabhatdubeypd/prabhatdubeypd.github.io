@@ -1,4 +1,4 @@
-import { db, readAll } from "./api";
+import { db, notPip, readAll } from "./api";
 import { tools } from "./ai";
 import { DAY, p75 } from "./stats";
 import { AREAS, TABLE_NAMES, titleOf } from "./schema";
@@ -140,8 +140,8 @@ export async function checkSite(saved, step) {
   const from = (days) => new Date(Date.now() - days * DAY).toISOString();
   try {
     const [visits, events] = await Promise.all([
-      readAll(() => db.from("site_visits").select("design,started_at,vitals").gte("started_at", from(14)).order("started_at", { ascending: false }), 5000),
-      readAll(() => db.from("visit_events").select("name,design,at").eq("kind", "error").gte("at", from(7)).order("at", { ascending: false }), 1000),
+      readAll(() => notPip(db.from("site_visits").select("design,started_at,vitals")).gte("started_at", from(14)).order("started_at", { ascending: false }), 5000),
+      readAll(() => notPip(db.from("visit_events").select("name,design,at")).eq("kind", "error").gte("at", from(7)).order("at", { ascending: false }), 1000),
     ]);
     checkSpeed(visits, add);
     checkErrors(events, add);

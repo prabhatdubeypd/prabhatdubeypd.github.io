@@ -6,6 +6,10 @@ export const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.en
   global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }) },
 });
 
+/** Pip Lab saves its visits in the same tables, marked with this design. The portfolio's own numbers leave them out. */
+export const PIP = "pip";
+export const notPip = (q) => q.or(`design.is.null,design.neq.${PIP}`);
+
 export const CONTENT_TABLES = [
   "profile", "features", "ui_strings", "roles", "categories", "projects", "timeline", "theme_colors", "site_settings", "site_meta",
   "snippets", "policies", "card", "card_items", "games", "game_settings", "bot_settings", "bio_page", "bio_links",

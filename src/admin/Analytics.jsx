@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, X } from "lucide-react";
 import { DESIGNS } from "../designs/registry";
-import { db, download, readAll, toCsv } from "./api";
+import { db, download, notPip, readAll, toCsv } from "./api";
 import { Bars, DeviceSplit, HourGrid, Trend } from "./charts";
 import Preview from "./Preview";
 import Sessions from "./Sessions";
@@ -100,8 +100,8 @@ export default function Analytics({ current, open }) {
       const from = (n) => new Date(Date.now() - n * DAY).toISOString();
       const n = Number(days);
       const [v, e, l, g] = await Promise.all([
-        readAll(() => db.from("site_visits").select("*").gte("started_at", from(n * 2)).order("started_at", { ascending: false })),
-        readAll(() => db.from("visit_events").select("*").neq("kind", "section").gte("at", from(n)).order("at", { ascending: false }).order("id")),
+        readAll(() => notPip(db.from("site_visits").select("*")).gte("started_at", from(n * 2)).order("started_at", { ascending: false })),
+        readAll(() => notPip(db.from("visit_events").select("*")).neq("kind", "section").gte("at", from(n)).order("at", { ascending: false }).order("id")),
         db.from("link_clicks").select("*").limit(1000),
         db.from("game_scores").select("*").limit(1000),
       ]);

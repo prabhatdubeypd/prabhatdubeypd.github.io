@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChartNoAxesCombined, CircleAlert, CircleCheck, CircleDashed, CircleDot, ExternalLink, GitCommitHorizontal, RotateCw, Search as Glass } from "lucide-react";
+import PipVisits from "./PipVisits";
 import { Bars } from "./charts";
 import { ago, num } from "./stats";
 import { Empty, Panel, Seg } from "./ui";
@@ -75,14 +76,16 @@ export default function Pip() {
         <Fact name="Your plan" value={f && `${done} of ${f.progress.length}`} more="parts are done" />
       </div>
 
+      <PipVisits tools={f?.tools} />
+
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Panel title="Visitors">
-          <p>Pip Lab asks each visitor first, and counts only those who say yes. Those numbers are kept in Google Analytics, so they cannot be shown here yet.</p>
-          <div className="mt-3"><Out href="https://analytics.google.com/analytics/web/"><ChartNoAxesCombined size={15} />Open Google Analytics</Out></div>
-          <ul className="mt-4 grid gap-2" style={{ color: "var(--soft)" }}>
+        <Panel title="Not recorded">
+          <ul className="grid gap-2" style={{ color: "var(--soft)" }}>
             <li><b style={{ color: "var(--ink)" }}>Chai payments</b> go straight to your UPI app. The site is not told about them.</li>
             <li><b style={{ color: "var(--ink)" }}>Files and what people type</b> never leave their device, so nobody can see them, not even you.</li>
+            <li><b style={{ color: "var(--ink)" }}>People who say no</b> are not counted anywhere.</li>
           </ul>
+          <div className="mt-4"><Out href="https://analytics.google.com/analytics/web/"><ChartNoAxesCombined size={15} />Open Google Analytics</Out></div>
         </Panel>
         <Panel title="Tools in each group">{f ? <Bars data={perGroup} onPick={(k) => setGroup(group === k ? "" : k)} /> : <Empty>{busy ? "Looking…" : "Nothing to show."}</Empty>}</Panel>
       </div>
