@@ -21,7 +21,7 @@ function offlineList() {
       const list = {
         // the admin needs the internet anyway
         assets: Object.keys(bundle).filter((f) => f.startsWith('assets/') && !/\/(Admin|Analytics|Sky)-/.test(f)).map((f) => `/${f}`),
-        files: ['', 'icons', ...designs].flatMap(files).filter((f) => /\.(webp|png|svg|ico)$|manifest\.json$/.test(f)),
+        files: ['', 'icons', 'door', ...designs].flatMap(files).filter((f) => /\.(webp|png|svg|ico)$|manifest\.json$/.test(f)),
         frames: Object.fromEntries(designs.map((d) => [d, { d: film(`${d}/frames`, 'd'), m: film(`${d}/frames`, 'm') }])),
       }
       this.emitFile({ type: 'asset', fileName: 'offline.json', source: JSON.stringify(list) })

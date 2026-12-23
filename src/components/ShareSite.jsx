@@ -116,7 +116,11 @@ const NIGHT_LOOK = {
   soft: true, cards: true, ink: "#14110e", paper: "#f1ebe1", badge: ["#ff6a3d", "#ff6a3d", "#ff6a3d"], serif: 'Inter, "Anek Devanagari", Arial, sans-serif', weight: 500,
   sky: ["#14110e", "#14110e", "#14110e"], small: "#ff8d69", name: "#f1ebe1", text: "#f1ebe1", title: ["#f1ebe1", "#f1ebe1", "#f1ebe1", "#f1ebe1"],
 };
-const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
+const LINE_LOOK = {
+  soft: true, line: true, ink: "#0d1b26", paper: "#ffffff", badge: ["#ffc917", "#ffc917", "#ffc917"], serif: '"Anek Latin", "Anek Devanagari", Arial, sans-serif', weight: 800,
+  sky: ["#ffc917", "#ffc917", "#ffc917"], small: "#0d1b26", name: "#0d1b26", text: "#0d1b26", title: ["#0d1b26", "#0d1b26", "#0d1b26", "#0d1b26"],
+};
+const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK, mainline: LINE_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
 
 // a rounded, scannable QR: dark modules on cream, a badge in the middle (error correction H)
 function paintQr(ctx, px, QR, text) {
@@ -165,6 +169,12 @@ function paintQr(ctx, px, QR, text) {
       ctx.save(); ctx.translate(cx + dx * br, cy); ctx.rotate(turn); ctx.fillStyle = color;
       rr(ctx, -0.34 * br, -0.4 * br, 0.68 * br, 0.8 * br, 0.15 * br); ctx.fill(); ctx.restore();
     }
+    return;
+  }
+  if (look().line) { // the P of the logo, laid like track
+    const u = br * 0.075;
+    ctx.lineWidth = u * 4; ctx.lineCap = ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(cx - u * 3.4, cy + u * 7); ctx.lineTo(cx - u * 3.4, cy - u * 7); ctx.lineTo(cx + u, cy - u * 7); ctx.arc(cx + u, cy - u * 2.4, u * 4.6, -Math.PI / 2, Math.PI / 2); ctx.lineTo(cx - u, cy + u * 2.2); ctx.stroke();
     return;
   }
   if (soft) { // the drum

@@ -4,13 +4,14 @@ import { DESIGNS, designById } from "../designs/registry";
 import { FIELDS as murasaki } from "../designs/murasaki/copy";
 import { FIELDS as softlaunch } from "../designs/softlaunch/copy";
 import { FIELDS as afterhours } from "../designs/afterhours/copy";
+import { FIELDS as mainline } from "../designs/mainline/copy";
 import { DAYS, designNow } from "../lib/week";
 import { useContent } from "./content";
 import Preview from "./Preview";
 import { Panel, Seg, Switch } from "./ui";
 import Week from "./Week";
 
-const OPTIONS = { murasaki, softlaunch, afterhours }; // designs with wording or switches of their own
+const OPTIONS = { murasaki, softlaunch, afterhours, mainline }; // designs with wording or switches of their own
 
 export default function Designs() {
   const { draft, saved, set, tables } = useContent();
@@ -22,6 +23,9 @@ export default function Designs() {
   const chosen = row.design || "classic";
   const [look, setLook] = useState(live);
   const [side, setSide] = useState("form");
+  const [atDoor, setAtDoor] = useState(false); // the preview shows the front door
+  const see = (id) => { setLook(id); setAtDoor(false); };
+  const door = row.design_options?.door?.on !== false;
   const fields = OPTIONS[look] || [];
   const own = row.design_options?.[look] || {};
   const put = (k, v) => set("site_settings", row.id, { design_options: { ...row.design_options, [look]: { ...own, [k]: v } } });
@@ -31,10 +35,17 @@ export default function Designs() {
         <div className="flex items-center gap-3"><h1>Designs</h1><div className="nc-sides ml-auto"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div></div>
         <p style={{ color: "var(--soft)" }}>Every design shows the same content and features. Pick one to look at it, then make it live, or give each day of the week its own.</p>
         {!ready && <p role="alert" style={{ color: "var(--amber)" }}>Run supabase/admin-setup.sql first: the design setting is not in the database yet.</p>}
-        {ready && <Week row={row} saved={saved.site_settings[0]} set={set} onLook={setLook} />}
+        {ready && <Week row={row} saved={saved.site_settings[0]} set={set} onLook={see} />}
+        {ready && (
+          <div className="nc-panel" style={atDoor ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
+            <div className="flex items-center justify-between gap-4"><b className="text-[16px]">Front door</b><Switch on={door} set={(on) => { set("site_settings", row.id, { design_options: { ...row.design_options, door: { ...row.design_options?.door, on } } }); setAtDoor(on); }} name="Front door" /></div>
+            <p className="mt-2" style={{ color: "var(--soft)" }}>{door ? "Visitors first see every design hanging on a rope and pick one, or a random one. The live design hangs there first." : "Off: visitors go straight into the live design."}</p>
+            {door && <button type="button" className="nc-btn mt-4 w-full" onClick={() => { setAtDoor(true); setSide("preview"); }}>Preview the front door</button>}
+          </div>
+        )}
         {DESIGNS.map((d) => (
-          <div key={d.id} className="nc-panel" style={look === d.id ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
-            <button type="button" className="flex w-full items-center gap-4 text-left" onClick={() => setLook(d.id)}>
+          <div key={d.id} className="nc-panel" style={look === d.id && !atDoor ? { outline: "1.5px solid rgba(255,90,70,.6)" } : undefined}>
+            <button type="button" className="flex w-full items-center gap-4 text-left" onClick={() => see(d.id)}>
               <span className="flex h-12 w-16 flex-none overflow-hidden rounded-lg" aria-hidden="true">{d.swatch.map((c) => <i key={c} className="flex-1" style={{ background: c }} />)}</span>
               <span className="min-w-0"><b className="block text-[16px]">{d.name}</b><span style={{ color: "var(--soft)" }}>{d.note}</span></span>
               {live === d.id && <span className="nc-chip ml-auto" style={{ color: "var(--good)" }}><Check size={14} />Live</span>}
@@ -58,7 +69,7 @@ export default function Designs() {
       </div>
       <div className="nc-side-preview">
         <div className="nc-sides mb-2"><Seg name="View" value={side} set={setSide} options={[["form", "Edit"], ["preview", "Preview"]]} /></div>
-        <Preview path={`/?preview=1&design=${look}`} tables={tables} theme={designById(look).theme} />
+        <Preview key={atDoor ? "door" : "design"} path={atDoor ? "/?preview=1&door=1" : `/?preview=1&design=${look}`} tables={tables} theme={atDoor ? undefined : designById(look).theme} />
       </div>
     </div>
   );

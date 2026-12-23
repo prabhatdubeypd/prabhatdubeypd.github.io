@@ -171,6 +171,20 @@ function watchVitals() {
 }
 
 let started = false;
+/** Somebody left at the front door without opening a design: still a visit, counted as "door". Returns how to stop waiting for it. */
+export function watchDoor() {
+  const gone = () => {
+    if (started || blocked()) return;
+    loadSiteSettings().then(({ tracking }) => {
+      if (tracking.on === false) return;
+      S.id = visitId();
+      S.first = firstFacts("door");
+      send({}, true);
+    });
+  };
+  window.addEventListener("pagehide", gone);
+  return () => window.removeEventListener("pagehide", gone);
+}
 export async function startTracking(design) {
   if (started || blocked()) return;
   started = true;

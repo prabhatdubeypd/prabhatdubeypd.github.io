@@ -34,7 +34,12 @@ let pending = null;
 export function loadSiteSettings() {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
-    pending = readSiteSettings().then((s) => { cache = s || SITE_DEFAULTS; return cache; });
+    const mine = readSiteSettings().then((s) => {
+      if (pending !== mine) return loadSiteSettings(); // changed in the preview meanwhile: this answer is old
+      cache = s || SITE_DEFAULTS;
+      return cache;
+    });
+    pending = mine;
   }
   return pending;
 }

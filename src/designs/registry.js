@@ -1,9 +1,11 @@
 import { lazy } from "react";
 import InkLoader from "./InkLoader";
+import LineLoader from "./LineLoader";
 import NightLoader from "./NightLoader";
 import SoftLoader from "./SoftLoader";
 
-/* Every full design of the site. To add one: build it in its own folder, then add a line here.
+/* Every full design of the site. To add one: build it in its own folder, add a line here and one in
+   door/doors.js (what hangs on the front door).
    All designs read the same content and share the same features; the admin picks which one is live. */
 export const DESIGNS = [
   {
@@ -17,7 +19,7 @@ export const DESIGNS = [
     name: "Murasaki",
     note: "Wisteria painted in ink as you scroll",
     swatch: ["#f2ece2", "#231f1d", "#6a4b95"],
-    View: lazy(() => import("./murasaki/Murasaki.jsx")),
+    load: () => import("./murasaki/Murasaki.jsx"),
     Loader: InkLoader,
   },
   {
@@ -25,7 +27,7 @@ export const DESIGNS = [
     name: "Soft Launch",
     note: "Fly through the second a build goes live",
     swatch: ["#f1a7b9", "#0e0c0d", "#f2c230"],
-    View: lazy(() => import("./softlaunch/SoftLaunch.jsx")),
+    load: () => import("./softlaunch/SoftLaunch.jsx"),
     Loader: SoftLoader,
   },
   {
@@ -34,10 +36,18 @@ export const DESIGNS = [
     note: "A night gallery hung with your projects",
     swatch: ["#14110e", "#ff6a3d", "#bba9ff"],
     theme: "dark", // how it opens for somebody who has not chosen day or night
-    View: lazy(() => import("./afterhours/AfterHours.jsx")),
+    load: () => import("./afterhours/AfterHours.jsx"),
     Loader: NightLoader,
   },
-];
+  {
+    id: "mainline",
+    name: "Main Line",
+    note: "A 3D railway where every project is a stop",
+    swatch: ["#1746c2", "#ffc917", "#d8321c"],
+    load: () => import("./mainline/MainLine.jsx"),
+    Loader: LineLoader,
+  },
+].map((d) => (d.load ? { ...d, View: lazy(d.load) } : d));
 
 export const DEFAULT_DESIGN = "classic";
 export const designById = (id) => DESIGNS.find((d) => d.id === id) || DESIGNS[0];

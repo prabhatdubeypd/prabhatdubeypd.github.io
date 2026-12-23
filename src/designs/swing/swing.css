@@ -1,0 +1,14 @@
+.sw { position: relative; height: 100svh; min-height: 400px; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; --ease: cubic-bezier(0.16, 1, 0.3, 1); -webkit-font-smoothing: antialiased; }
+.sw[data-hand="open"] { cursor: grab; }
+.sw[data-hand="closed"], .sw[data-hand="closed"] * { cursor: grabbing !important; }
+.sw-side, .sw-stage { position: absolute; inset: 0; }
+.sw-stage { z-index: 2; touch-action: pan-y; }
+.sw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sw-line { position: absolute; left: -2px; top: 0; width: 4px; height: 300vh; background: #111; transform-origin: 50% 0; }
+.sw-line[hidden] { display: none; }
+.sw-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.12em 0.06em 0.18em; margin: -0.12em -0.06em -0.18em; }
+.sw-c { display: inline-block; animation: sw-rise 0.95s var(--ease) calc(var(--i) * 26ms + 120ms) both; }
+[data-leaving] .sw-c { animation: sw-fall 0.42s cubic-bezier(0.55, 0, 0.75, 0.2) calc(var(--i) * 10ms) both; }
+@keyframes sw-rise { from { transform: translateY(115%) rotate(6deg); } }
+@keyframes sw-fall { to { transform: translateY(-115%) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .sw-c, [data-leaving] .sw-c { animation-duration: 0.01ms; animation-delay: 0s; } }

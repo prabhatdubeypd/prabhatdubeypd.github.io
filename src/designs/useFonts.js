@@ -4,6 +4,7 @@ const css = (families) => `https://fonts.googleapis.com/css2?family=Anek+Devanag
 const FONTS = {
   softlaunch: css("family=Fragment+Mono&family=Host+Grotesk:wght@300..600"),
   afterhours: css("family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,500"),
+  mainline: css("family=Anek+Latin:wdth,wght@75..125,400..800").replace("Anek+Devanagari:wght@300;400;500;600", "Anek+Devanagari:wdth,wght@75..125,400..800"),
 };
 
 /** The typefaces of a design whose shared windows also use them, loaded once and only where needed. */

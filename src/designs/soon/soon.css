@@ -1,48 +1,47 @@
-html:has(.bs) { background: #f1a7b9; }
-html.dark:has(.bs) { background: #0e0c0d; }
-.bs { --page: #f1a7b9; --text: #0e0c0d; --card: #0e0c0d; --on-card: #f6f2ea; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  min-height: 100svh; display: flex; flex-direction: column; padding: clamp(16px, 2.6vw, 40px); gap: clamp(20px, 3vh, 40px);
-  background: var(--page); color: var(--text); font-family: "Host Grotesk", "Anek Devanagari", "Helvetica Neue", Arial, sans-serif; }
-html.dark .bs { --page: #0e0c0d; --text: #f6f2ea; --card: #262022; --on-card: #f6f2ea; }
-.bs :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.bs-top { display: flex; align-items: center; gap: 4px; }
-.bs-top b { margin-right: auto; font-size: 16px; font-weight: 500; }
-.bs-top button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
-.bs-top button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
-.bs-main { flex: 1; display: grid; align-items: center; gap: 28px; }
-.bs-main h1 { font-size: clamp(3.2rem, min(10vw, 17vh), 9.5rem); font-weight: 300; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
-html[lang="hi"] .bs-main h1 { line-height: 1.2; letter-spacing: 0; }
-.bs-text { max-width: 44ch; margin-top: 16px; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; }
-.bs-count { display: flex; gap: clamp(14px, 2vw, 34px); margin-top: clamp(20px, 3.4vh, 40px); }
-.bs-count span { display: grid; min-width: 2ch; }
-.bs-count b { font-size: clamp(2.5rem, min(5vw, 9vh), 5rem); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; animation: bs-tick 0.35s var(--ease); }
-.bs-count small { margin-top: 6px; font-size: 14px; }
-@keyframes bs-tick { from { transform: translateY(-0.12em); opacity: 0.4; } }
-.bs-when, .bs-late { margin-top: 14px; font-size: 15px; }
-.bs-late { font-size: clamp(18px, 1.8vw, 26px); }
-.bs-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(20px, 3.4vh, 36px); }
-.bs-btn { min-height: 48px; padding: 0 24px; border-radius: 99px; border: 1.5px solid currentColor; font-size: 15px; font-weight: 500; transition: transform 0.25s var(--ease), background 0.25s, color 0.25s; }
-.bs-btn:hover, .bs-btn.is-main { background: var(--text); border-color: var(--text); color: var(--page); }
-.bs-btn.is-main:hover { background: #f2c230; border-color: #f2c230; color: #0e0c0d; }
-.bs-btn:active { transform: scale(0.97); }
-.bs-machine { width: min(74vw, 34vh); justify-self: center; }
-.bs-ring { transition: stroke-dashoffset 1s linear; }
-.bs-drum, .bs-load { transform-origin: 200px 200px; animation: bs-turn 9s linear infinite; }
-.bs-load { animation: bs-wash 8s ease-in-out infinite; }
-.bs-bit { animation: bs-bob 3.4s ease-in-out infinite alternate; }
-.bs-bit.is-b { animation-duration: 2.6s; animation-direction: alternate-reverse; }
-.bs-bit.is-c { animation-duration: 4.1s; }
-@keyframes bs-turn { to { transform: rotate(360deg); } }
-@keyframes bs-wash { 0% { transform: rotate(0); } 45%, 50% { transform: rotate(400deg); } 95%, 100% { transform: rotate(0); } }
-@keyframes bs-bob { from { transform: translateY(-9px) rotate(-14deg); } to { transform: translateY(9px) rotate(14deg); } }
-.bs-games h2 { font-size: 18px; font-weight: 500; }
-.bs-games ul { display: flex; gap: 10px; margin: 12px calc(clamp(16px, 2.6vw, 40px) * -1) 0; padding: 2px clamp(16px, 2.6vw, 40px) 6px; overflow-x: auto; scrollbar-width: none; }
-.bs-games li { flex: 1 0 112px; }
-.bs-games button { display: grid; justify-items: center; align-content: space-between; gap: 10px; width: 100%; height: 116px; padding: 14px 8px 12px; border-radius: 18px; background: var(--card); color: var(--on-card); font-size: 14px; font-weight: 500; line-height: 1.2; transition: transform 0.3s var(--ease); }
-.bs-games button:hover { transform: translateY(-4px); }
-.bs-games button > span { display: grid; place-items: center; height: 54px; }
-@media (min-width: 900px) {
-  .bs-main { grid-template-columns: 1.25fr 1fr; }
-  .bs-machine { width: min(38vw, 58vh); }
+html:has(.bs) { background: #0f4a44; }
+.bs { --title: #0f4a44; --on-title: #fff1d6; --time: #fff1d6; --on-time: #24110d; --bar: #131416; --pad: clamp(12px, 1.8vw, 28px);
+  min-height: 100svh; background: var(--title); color: var(--on-title); font-family: "Anek Latin", "Anek Devanagari", system-ui, sans-serif; }
+html.dark .bs { --title: #0a2b28; --time: #f0c477; }
+.bs :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--bar); }
+.bs .sw.has-games { height: calc(100svh - 74px); }
+.bs-page { position: absolute; inset: 0; display: grid; place-items: center; padding: 76px var(--pad) 150px; text-align: center; }
+.bs-page.is-title { background: var(--title); color: var(--on-title); }
+.bs-page.is-time { background: var(--time); color: var(--on-time); }
+.bs-page h1, .bs-big { max-width: 9em; font-size: clamp(3.8rem, min(17vw, 34vh), 20rem); font-weight: 800; font-stretch: 80%; line-height: 0.88; letter-spacing: -0.025em; text-wrap: balance; }
+.bs-page h1[data-long], .bs-big { max-width: 10em; font-size: clamp(3rem, min(10vw, 20vh), 11rem); }
+html[lang="hi"] .bs-page h1, html[lang="hi"] .bs-big { font-size: clamp(3.2rem, min(12vw, 24vh), 14rem); line-height: 1.15; letter-spacing: 0; }
+.bs-count { display: flex; justify-content: center; gap: clamp(14px, 3vw, 60px); }
+.bs-count span { display: grid; }
+.bs-count b { min-width: 1.15em; font-size: clamp(4.2rem, min(17vw, 34vh), 20rem); font-weight: 800; font-stretch: 78%; line-height: 0.86; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bs-count small { margin-top: 0.3em; font-size: clamp(16px, 1.7vw, 27px); font-weight: 600; }
+.bs-top, .bs-dock { position: absolute; z-index: 5; left: var(--pad); right: var(--pad); }
+.bs-top { top: var(--pad); display: flex; gap: 8px; }
+.bs-top b, .bs-top button { height: 46px; border-radius: 14px; background: var(--bar); color: #fff; }
+.bs-top b { display: flex; align-items: center; margin-right: auto; padding: 0 17px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.bs-top button { display: grid; place-items: center; width: 46px; }
+.bs-top button:hover { background: #34363b; }
+.bs-dock { bottom: var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; padding: 14px 14px 14px 24px; border-radius: 22px; background: var(--bar); color: #fff; }
+.bs-text { max-width: 60ch; font-size: clamp(17px, 1.35vw, 21px); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
+.bs-when { margin-top: 5px; font-size: 16px; color: #c9ccd1; }
+.bs-when b { margin-right: 8px; color: #ffe27a; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bs-acts { flex: none; display: flex; gap: 8px; }
+.bs-btn { min-height: 54px; padding: 0 24px; border-radius: 13px; background: #2c2e33; color: #fff; font-size: 17px; font-weight: 650; white-space: nowrap; transition: background 0.2s; }
+.bs-btn:hover { background: #3c3f45; }
+.bs-btn.is-main { background: #fff; color: #131416; }
+.bs-btn.is-main:hover { background: #ffe27a; }
+.bs-games { padding: 22px 0 var(--pad); }
+.bs-games h2 { padding: 0 var(--pad); font-size: 24px; font-weight: 750; line-height: 1.2; }
+.bs-games ul { display: flex; gap: 10px; margin-top: 16px; padding: 4px var(--pad) 8px; overflow-x: auto; scrollbar-width: none; }
+.bs-games li { flex: 1 0 118px; }
+.bs-games button { display: grid; justify-items: center; align-content: space-between; gap: 10px; width: 100%; height: 124px; padding: 14px 8px 12px; border-radius: 18px; background: var(--bar); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.2; transition: background 0.2s; }
+.bs-games button:hover { background: #2c2e33; }
+.bs-games button > span { display: grid; place-items: center; height: 58px; }
+@media (max-width: 860px) {
+  .bs-dock { flex-direction: column; align-items: stretch; padding: 16px; }
+  .bs-acts > * { flex: 1; padding: 0 10px; }
+  .bs-page { padding-bottom: 230px; }
+  .bs-count { gap: 10px; }
+  .bs-count b { font-size: clamp(3.6rem, 23vw, 9rem); }
+  .bs-page h1 { font-size: clamp(3.8rem, 25vw, 11rem); }
 }
-@media (prefers-reduced-motion: reduce) { .bs *, .bs-btn { animation: none !important; transition: none !important; } }
+@media (max-height: 520px) { .bs-page { padding: 60px 0 90px; } .bs-text { font-size: 16px; } .bs-dock { flex-direction: row; padding: 8px 8px 8px 16px; } }
