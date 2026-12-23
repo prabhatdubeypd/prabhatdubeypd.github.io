@@ -44,8 +44,8 @@
 .nc-page { flex: 1; min-width: 0; overflow-y: auto; padding: 22px; scrollbar-width: thin; }
 @media (max-width: 1023px) {
   .nc-main { flex-direction: column-reverse; }
-  .nc-nav { flex-direction: row; width: auto; gap: 0; padding: 6px 4px; border: 0; border-top: 1px solid var(--line); background: #0b0809; }
-  .nc-nav button { flex: 1 1 46px; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; min-height: 52px; padding: 0 2px; font-size: 10.5px; line-height: 1.1; text-align: center; position: relative; }
+  .nc-nav { flex-direction: row; width: auto; gap: 0; padding: 6px 4px; border: 0; border-top: 1px solid var(--line); background: #0b0809; overflow-x: auto; scrollbar-width: none; }
+  .nc-nav button { flex: 1 0 58px; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; min-height: 52px; padding: 0 2px; font-size: 10.5px; line-height: 1.1; text-align: center; position: relative; }
   .nc-page { padding: 16px 14px 28px; }
   .nc-wide { display: none !important; }
 }
@@ -114,3 +114,37 @@ select.nc-input option { background: #171112; }
 .nc-day small { display: block; color: var(--soft); }
 
 @media (prefers-reduced-motion: reduce) { .nc *, .nc-door { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* video studio: the site in the middle, the controls outside the picture */
+.nc-studio { z-index: 200; display: flex; flex-direction: column; background: #050303; }
+.nc-set { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.nc-stage { position: relative; overflow: hidden; isolation: isolate; background: #000; }
+.nc-stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.nc-desk { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 60px; padding: 10px 18px; border-top: 1px solid var(--line); background: #0d090a; }
+.nc-shapes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.nc-pick { display: block; padding: 10px; border-radius: 13px; text-align: left; color: var(--soft); background: rgba(255, 255, 255, 0.035); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: background 0.2s, box-shadow 0.2s; }
+.nc-pick:hover { background: rgba(255, 255, 255, 0.07); }
+.nc-pick[aria-pressed="true"] { color: var(--ink); background: rgba(255, 90, 70, 0.12); box-shadow: inset 0 0 0 1.5px var(--red); }
+.nc-pick b { display: block; font-weight: 600; }
+.nc-pick .mono { font-size: 12px; color: var(--faint); }
+.nc-pick small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.3; color: var(--faint); }
+.nc-pick i { display: block; border-radius: 4px; border: 2px solid currentColor; }
+
+/* quick search */
+.nc-find { position: absolute; inset: 0; z-index: 80; display: grid; justify-items: center; align-items: start; padding: min(14vh, 120px) 14px 14px; background: rgba(4, 2, 3, 0.62); }
+.nc-find > div { width: 100%; max-width: 620px; overflow: hidden; border-radius: 20px; background: #161011; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 90px -20px #000; }
+.nc-find label { display: flex; align-items: center; gap: 12px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+.nc-find input { flex: 1; min-width: 0; height: 56px; font-size: 17px; background: none; outline: none !important; }
+.nc-find input::placeholder { color: var(--faint); }
+.nc-find kbd { font-size: 11px; color: var(--faint); }
+.nc-found { position: relative; max-height: min(430px, 56vh); overflow-y: auto; padding: 7px; scrollbar-width: thin; }
+.nc-found [role="option"] { display: flex; align-items: center; gap: 14px; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
+.nc-found [aria-selected="true"] { background: rgba(255, 90, 70, 0.16); }
+.nc-found b { font-weight: 500; }
+.nc-found small { color: var(--soft); }
+.nc-help { display: inline-flex; gap: 2px; margin-left: auto; }
+.nc-help button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border-radius: 8px; font-size: 12px; color: var(--soft); }
+.nc-help button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.nc-help button:disabled { opacity: 0.6; cursor: default; }
+/* one long word must never make the page wider than a phone */
+.nc-page .grid { grid-auto-columns: minmax(0, 1fr); }

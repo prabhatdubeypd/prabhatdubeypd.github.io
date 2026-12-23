@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Upload } from "lucide-react";
+import { ExternalLink, Languages, Sparkles, Undo2, Upload } from "lucide-react";
+import { askAI } from "./ai";
 import { upload } from "./api";
 import { choicesOf, label } from "./schema";
 
@@ -112,6 +113,37 @@ export function Input({ table, field, k, type, value, set, categories }) {
   }
 }
 
+/** Lets the AI write, improve or translate a text. What it gives is a draft: nothing is saved by it. */
+export function Helper({ table, k, hi, long, row, set, write = true }) {
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [was, setWas] = useState(null); // the text before, for undo
+  const now = String(row[k] || "").trim();
+  const run = async (what) => {
+    setBusy(what);
+    setError("");
+    try {
+      const facts = Object.fromEntries(Object.entries(row).filter(([key, v]) => v != null && v !== "" && !/^(id|sort|visible|created_at|updated_at)$|_hi$|(image|video|photo|cover)_url$/.test(key)));
+      const text = what === "translate" ? await askAI("translate", { text: now }) : await askAI("write", { kind: table.replace(/s$/, "").replace(/_/g, " "), field: label(k), long, facts, current: now });
+      const to = what === "translate" ? hi : k;
+      setWas({ [to]: row[to] });
+      set({ [to]: text });
+    } catch (e) { setError(e.message); }
+    setBusy("");
+  };
+  if (!write && !now) return null;
+  return (
+    <>
+      <span className="nc-help">
+        {was && !busy && <button type="button" onClick={() => { set(was); setWas(null); }}><Undo2 size={13} />Undo</button>}
+        {write && <button type="button" disabled={!!busy} onClick={() => run("write")}><Sparkles size={13} />{busy === "write" ? "Writing…" : now ? "Improve" : "Write"}</button>}
+        {hi && now && <button type="button" disabled={!!busy} onClick={() => run("translate")}><Languages size={13} />{busy === "translate" ? "Translating…" : "Translate to Hindi"}</button>}
+      </span>
+      {error && <span role="alert" className="block w-full" style={{ color: "var(--amber)" }}>{error}</span>}
+    </>
+  );
+}
+
 /** One field, or its English and Hindi versions together. */
 export function Field({ table, field, row, set, locked, categories }) {
   const one = (k) => <Input table={table} field={field} k={k} type={field.type} value={row[k]} set={(v) => set({ [k]: v })} categories={categories} />;
@@ -120,7 +152,9 @@ export function Field({ table, field, row, set, locked, categories }) {
     return <div className="flex items-center justify-between gap-4 py-1"><span>{label(field.key)}</span>{one(field.key)}</div>;
   return (
     <div>
-      <div className="mb-1.5" style={{ color: "var(--soft)" }}>{label(field.key)}</div>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3" style={{ color: "var(--soft)" }}>{label(field.key)}
+        {(field.type === "long" || (field.hi && field.type === "text")) && <Helper table={table} k={field.key} hi={field.hi} long={field.type === "long"} write={field.type === "long"} row={row} set={set} />}
+      </div>
       {one(field.key)}
       {field.hi && <div className="mt-1.5 flex items-start gap-2"><span className="mt-2.5 w-6 flex-none text-[12px]" style={{ color: "var(--faint)" }}>हिं</span><div className="flex-1">{one(field.hi)}</div></div>}
     </div>

@@ -1,15 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Check, Copy, Download, Mail, Trash2, Upload } from "lucide-react";
+import { Check, Copy, Download, Globe as World, HeartPulse, Mail, Sparkles, Telescope, Trash2, Upload } from "lucide-react";
 import { designById } from "../designs/registry";
 import { designNow } from "../lib/week";
+import { askAI } from "./ai";
 import { CONTENT_TABLES, db, download, readAll, toCsv, upload } from "./api";
 import { useContent } from "./content";
 import { DAY, ago, country, sourceOf, time } from "./stats";
-import { Empty, Panel, Switch } from "./ui";
+import { Empty, Panel, Seg, Switch } from "./ui";
 
 const Sky = lazy(() => import("./Sky"));
+const Globe = lazy(() => import("./Globe"));
 
-export function Overview({ inbox, go, openVisit }) {
+export function Overview({ inbox, go, openVisit, health }) {
+  const [map, setMap] = useState("globe");
+  const openOne = useCallback((v) => openVisit(v.id), [openVisit]);
   const [visits, setVisits] = useState([]);
   const [failed, setFailed] = useState("");
   const load = useCallback(() => {
@@ -24,13 +28,17 @@ export function Overview({ inbox, go, openVisit }) {
   const week = since(Date.now() - 7 * DAY);
   const live = visits.filter((v) => Date.now() - new Date(v.last_at) < 120e3);
   const fresh = inbox.filter((m) => !m.seen);
+  const broken = health?.items.filter((i) => i.level === "bad").length || 0;
   const tiles = [["Here now", live.length, "analytics"], ["Visits today", since(midnight).length, "analytics"], ["Visits in 7 days", week.length, "analytics", `${visits.length - week.length} the week before`], ["New enquiries", fresh.length, "inbox"]];
   return (
     <div className="grid gap-4">
       <h1>Overview</h1>
       {failed && <p role="alert" style={{ color: "var(--amber)" }}>Could not read the visits: {failed}</p>}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]">
-        <Panel className="h-[min(560px,64vh)]"><Suspense fallback={null}><Sky visits={week} onOpen={(v) => openVisit(v.id)} /></Suspense></Panel>
+        <Panel className="h-[min(560px,64vh)]">
+          <div className="absolute left-3 top-3 z-[1]"><Seg name="Picture of your visits" value={map} set={setMap} options={[["globe", "World", World], ["dome", "By hour", Telescope]]} /></div>
+          <Suspense fallback={null}>{map === "globe" ? <Globe visits={visits.filter((v) => Date.now() - new Date(v.last_at) < DAY)} onOpen={openOne} /> : <Sky visits={week} onOpen={openOne} />}</Suspense>
+        </Panel>
         <div className="grid content-start gap-4">
           <div className="grid grid-cols-2 gap-3">
             {tiles.map(([k, n, page, note]) => (
@@ -41,6 +49,7 @@ export function Overview({ inbox, go, openVisit }) {
               </button>
             ))}
           </div>
+          {broken > 0 && <button type="button" className="nc-panel flex items-center gap-3 text-left" onClick={() => go("health")}><HeartPulse size={20} className="flex-none" style={{ color: "var(--red)" }} /><span><b className="block">{broken} {broken === 1 ? "thing" : "things"} on your site {broken === 1 ? "needs" : "need"} fixing</b><span style={{ color: "var(--soft)" }}>Open site health</span></span></button>}
           <Panel title="Live design" side={<button type="button" className="nc-btn" onClick={() => go("designs")}>Change</button>}><p className="text-[20px] font-semibold">{designById(designNow(draft.site_settings[0])).name}</p>{draft.site_settings[0].design_options?.week?.on && <p style={{ color: "var(--soft)" }}>Today's turn in your week</p>}</Panel>
         </div>
       </div>
@@ -66,8 +75,39 @@ export function Overview({ inbox, go, openVisit }) {
   );
 }
 
-export function Inbox({ inbox, reload, say }) {
-  const [id, setId] = useState(null);
+/** The AI writes a first version, you change it, and your own email app sends it. */
+function Reply({ mail }) {
+  const { saved } = useContent();
+  const [text, setText] = useState("");
+  const [wish, setWish] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const draft = async () => {
+    setBusy(true);
+    setError("");
+    const { name, message, topic, budget, deadline } = mail;
+    try { setText(await askAI("reply", { name: saved.profile[0]?.name_en, wish, enquiry: { name, message, topic, budget, deadline } })); } catch (e) { setError(e.message); }
+    setBusy(false);
+  };
+  const to = `mailto:${encodeURIComponent(mail.email)}?subject=${encodeURIComponent("Re: your project")}${text ? `&body=${encodeURIComponent(text)}` : ""}`;
+  return (
+    <div className="mt-6 grid gap-3 border-t pt-5" style={{ borderColor: "var(--line)" }}>
+      <div className="flex flex-wrap gap-2">
+        <input className="nc-input min-w-[180px] flex-1" style={{ width: "auto" }} aria-label="Anything to mention in the reply" placeholder="Anything to mention? For example: I am free from Monday" value={wish} onChange={(e) => setWish(e.target.value)} />
+        <button type="button" className="nc-btn" onClick={draft} disabled={busy}><Sparkles size={15} />{busy ? "Writing…" : text ? "Write another" : "Draft a reply"}</button>
+      </div>
+      {error && <p role="alert" style={{ color: "var(--amber)" }}>{error}</p>}
+      {text && <textarea className="nc-input text-[15px] leading-relaxed" aria-label="Your reply" value={text} onChange={(e) => setText(e.target.value)} />}
+      <div className="flex flex-wrap gap-2">
+        <a className="nc-btn is-go" href={to}><Mail size={15} />{text ? "Open in email" : "Reply by email"}</a>
+        {text && <button type="button" className="nc-btn" onClick={(e) => { const b = e.currentTarget.lastChild; navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied"; }); }}><Copy size={15} /><span>Copy</span></button>}
+      </div>
+    </div>
+  );
+}
+
+export function Inbox({ inbox, reload, say, start = null }) {
+  const [id, setId] = useState(start);
   const [sure, setSure] = useState(false);
   const cur = inbox.find((m) => m.id === id);
   const run = async (q) => { const { error } = await q; if (error) say(error.message); reload(); };
@@ -91,8 +131,8 @@ export function Inbox({ inbox, reload, say }) {
             <p style={{ color: "var(--soft)" }}>{cur.email} · {new Date(cur.created_at).toLocaleString("en-GB")}</p>
             <div className="mt-3 flex flex-wrap gap-2">{[cur.topic, cur.budget, cur.deadline].filter(Boolean).map((x) => <span key={x} className="nc-chip">{x}</span>)}</div>
             <p className="mt-5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{cur.message}</p>
+            <Reply key={cur.id} mail={cur} />
             <div className="mt-6 flex flex-wrap gap-2">
-              <a className="nc-btn is-go" href={`mailto:${encodeURIComponent(cur.email)}?subject=${encodeURIComponent("Re: your project")}`}><Mail size={15} />Reply by email</a>
               <button type="button" className="nc-btn" onClick={() => run(db.from("inquiries").update({ seen: false }).eq("id", cur.id)).then(() => setId(null))}>Mark unread</button>
               <button type="button" className="nc-btn" onClick={() => { if (!sure) { setSure(true); return; } run(db.from("inquiries").delete().eq("id", cur.id)); setId(null); }}><Trash2 size={15} />{sure ? "Click again to delete for good" : "Delete"}</button>
             </div>

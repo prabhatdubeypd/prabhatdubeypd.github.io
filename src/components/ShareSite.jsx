@@ -481,7 +481,7 @@ export default function ShareSite() {
       <AnimatePresence>
         {fab && scrolled && !open && (
           <motion.button
-            key="fab" type="button" aria-label={S.share} title={S.share}
+            key="fab" type="button" data-float aria-label={S.share} title={S.share}
             onClick={() => window.dispatchEvent(new CustomEvent("open-share"))}
             initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.4 }}
             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.92 }}

@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Eye, EyeOff, Plus, Search, Trash2 } from "lucide-react";
 import { pkOf, useContent } from "./content";
 import Preview from "./Preview";
 import { AREAS, FIXED, SINGLE, TABLE_NAMES, fieldsOf, titleOf } from "./schema";
-import { Field, Input, Seg, Switch } from "./ui";
+import { Field, Helper, Input, Seg, Switch } from "./ui";
 
 function Single({ table, hide }) {
   const { draft, set } = useContent();
@@ -15,13 +15,13 @@ function Single({ table, hide }) {
 }
 
 /** One line per row: wording, colours, features. */
-function Compact({ table }) {
+function Compact({ table, find = "" }) {
   const { draft, set } = useContent();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(find);
   const rows = draft[table].filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="nc-panel">
-      {draft[table].length > 15 && (
+      {(draft[table].length > 15 || find) && (
         <label className="relative mb-3 block"><Search size={15} className="absolute left-3 top-3" style={{ color: "var(--faint)" }} />
           <input className="nc-input" style={{ paddingLeft: 34 }} placeholder="Find a word or phrase" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       )}
@@ -31,7 +31,7 @@ function Compact({ table }) {
         if (table === "features") return <div key={id} className="flex items-center justify-between gap-4 border-b py-2.5" style={{ borderColor: "var(--line)" }}><span>{r.label_en || id}</span><Switch on={r.enabled} set={(v) => put({ enabled: v })} name={r.label_en || id} /></div>;
         return (
           <div key={id} className="border-b py-3" style={{ borderColor: "var(--line)" }}>
-            <div className="mb-1.5 text-[12.5px]" style={{ color: "var(--soft)" }}>{(r.label || id).replace(/_/g, " ")}</div>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 text-[12.5px]" style={{ color: "var(--soft)" }}>{(r.label || id).replace(/_/g, " ")}{"hi" in r && <Helper table={table} k="en" hi="hi" row={r} set={put} write={false} />}</div>
             <div className="grid gap-2 sm:grid-cols-2">
               {(table === "theme_colors" ? ["light", "dark"] : ["en", "hi"]).map((k) => (
                 <Input key={k} table={table} field={{ key: `${id} ${k}` }} k={k} type={table === "theme_colors" ? "color" : (r[k] || "").length > 60 ? "long" : "text"} value={r[k]} set={(v) => put({ [k]: v })} />
@@ -44,9 +44,15 @@ function Compact({ table }) {
   );
 }
 
-function List({ table, onOpen }) {
+function List({ table, onOpen, start = null }) {
   const { draft, set, add, remove, move } = useContent();
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(start);
+  const first = useRef(null);
+  useEffect(() => {
+    // not scrollIntoView: that would also push the whole console up
+    const box = first.current?.closest(".nc-scroll");
+    if (box) box.scrollTop += first.current.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+  }, []);
   const [q, setQ] = useState("");
   const [sure, setSure] = useState(null);
   const rows = draft[table];
@@ -67,7 +73,7 @@ function List({ table, onOpen }) {
         const isNew = typeof id === "string" ? id.startsWith("new-") : id < 0;
         const shown = open === id;
         return (
-          <div key={id} className="border-b" style={{ borderColor: "var(--line)" }}>
+          <div key={id} ref={start != null && id === start ? first : undefined} className="border-b" style={{ borderColor: "var(--line)" }}>
             <div className="flex items-center">
               <button type="button" className="nc-row flex min-w-0 flex-1 items-center gap-2 px-2 py-3" onClick={() => toggle(id, r)} aria-expanded={shown}>
                 <ChevronDown size={15} className="flex-none transition-transform" style={{ transform: shown ? "" : "rotate(-90deg)", color: "var(--faint)" }} />
@@ -102,13 +108,15 @@ function List({ table, onOpen }) {
   );
 }
 
-export default function Editor() {
+/** `target` opens it at one place: { area, table, row, q }. */
+export default function Editor({ target }) {
   const { tables, dirty } = useContent();
-  const [id, setId] = useState("profile");
+  const [id, setId] = useState(target?.area || "profile");
   const [side, setSide] = useState("form");
   const area = AREAS.find((a) => a.id === id);
-  const [action, setAction] = useState({ goto: "home" });
-  const [sub, setSub] = useState(null);
+  const [action, setAction] = useState(() => (area.open ? { open: area.open } : { goto: area.goto || "home" }));
+  const [sub, setSub] = useState(target?.table || null);
+  const here = target?.area === id && (!target.table || target.table === (sub || area.tables[0])) ? target : null;
   const pick = (a) => { setId(a.id); setSub(null); setAction(a.goto ? { goto: a.goto } : a.open ? { open: a.open } : { goto: "home" }); };
   const path = area.path || (area.design ? `/?preview=1&design=${area.design}` : "/?preview=1");
   const table = area.tables.includes(sub) ? sub : area.tables[0];
@@ -129,8 +137,8 @@ export default function Editor() {
         </div>
         {area.note && <p className="mb-3" style={{ color: "var(--soft)" }}>{area.note}</p>}
         {area.tables.length > 1 && <div className="mb-3"><Seg name="Part" value={table} set={setSub} options={area.tables.map((t) => [t, TABLE_NAMES[t]])} /></div>}
-        {area.compact ? <Compact key={table} table={table} /> : SINGLE.has(table) ? <Single key={table} table={table} hide={area.hide} /> : (
-          <List key={table} table={table} onOpen={area.openBook ? (r) => { if (r.categories?.[0]) setAction({ open: "open-book", detail: r.categories[0] }); } : undefined} />
+        {area.compact ? <Compact key={table} table={table} find={here?.q} /> : SINGLE.has(table) ? <Single key={table} table={table} hide={area.hide} /> : (
+          <List key={table} table={table} start={here?.row} onOpen={area.openBook ? (r) => { if (r.categories?.[0]) setAction({ open: "open-book", detail: r.categories[0] }); } : undefined} />
         )}
       </div>
       <div className="nc-side-preview">

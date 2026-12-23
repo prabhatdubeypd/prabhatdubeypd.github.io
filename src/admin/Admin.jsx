@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { ChartNoAxesCombined, Construction, ExternalLink, Eye, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, SlidersHorizontal } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChartNoAxesCombined, Clapperboard, Construction, ExternalLink, Eye, HeartPulse, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, Search as Glass, SlidersHorizontal } from "lucide-react";
 import "./admin.css";
 import { soonState } from "../lib/backSoon";
 import { designById } from "../designs/registry";
@@ -8,15 +8,19 @@ import { db } from "./api";
 import { ContentProvider, useContent } from "./content";
 import Designs from "./Designs";
 import Editor from "./Editor";
+import Health from "./Health";
+import { checkSite, lastCheck } from "./checks";
 import { Files, Inbox, Overview, Settings } from "./Pages";
+import Search from "./Search";
 import Soon from "./Soon";
 import { Switch } from "./ui";
 
 const Analytics = lazy(() => import("./Analytics"));
+const Recorder = lazy(() => import("./Recorder"));
 const FONTS = "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap";
 const PAGES = [
   ["overview", "Overview", LayoutDashboard], ["analytics", "Analytics", ChartNoAxesCombined], ["editor", "Site editor", PencilLine],
-  ["designs", "Designs", Palette], ["soon", "Back soon", Construction], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["settings", "Settings", SlidersHorizontal],
+  ["designs", "Designs", Palette], ["video", "Video", Clapperboard], ["soon", "Back soon", Construction], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["health", "Site health", HeartPulse], ["settings", "Settings", SlidersHorizontal],
 ];
 
 const Logo = () => (
@@ -32,15 +36,41 @@ function Clock() {
   return <span className="nc-chip mono nc-wide text-[12px]">{now.toLocaleTimeString("en-GB")}</span>;
 }
 
+/** Checks the site when the admin is opened and the last look is more than half a day old. */
+function useHealth(saved) {
+  const [result, setResult] = useState(lastCheck);
+  const [step, setStep] = useState("");
+  const now = useRef(saved);
+  const busy = useRef(false);
+  useEffect(() => { now.current = saved; }, [saved]);
+  const run = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setResult(await checkSite(now.current, setStep));
+    setStep("");
+    busy.current = false;
+  }, []);
+  useEffect(() => {
+    if (Date.now() - (lastCheck()?.at || 0) < 12 * 36e5) return undefined;
+    const id = setTimeout(run, 5000);
+    return () => clearTimeout(id);
+  }, [run]);
+  return { result, step, run };
+}
+
 function Console({ night, setNight }) {
   const [page, setPage] = useState(() => (PAGES.some(([id]) => id === location.hash.slice(1)) ? location.hash.slice(1) : "overview"));
   const [visit, setVisit] = useState(null);
+  const [target, setTarget] = useState(null); // where in the page to start: { n, area, table, row, q, mail }
+  const [finding, setFinding] = useState(false);
   const [inbox, setInbox] = useState([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 15e3); return () => clearInterval(id); }, []);
   const { dirty, save, discard, saved } = useContent();
+  const health = useHealth(saved);
+  const broken = health.result?.items.filter((i) => i.level === "bad").length || 0;
 
   const say = useCallback((text) => setNote(String(text)), []);
   useEffect(() => { if (!note) return undefined; const id = setTimeout(() => setNote(""), 6000); return () => clearTimeout(id); }, [note]);
@@ -53,8 +83,19 @@ function Console({ night, setNight }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty.length]);
 
-  const go = useCallback((id) => { setPage(id); setVisit(null); history.replaceState(null, "", `${location.pathname}${location.search}#${id}`); }, []);
-  const openVisit = (id) => { go("analytics"); setVisit(id); };
+  const go = useCallback((id) => { setPage(id); setVisit(null); setTarget(null); history.replaceState(null, "", `${location.pathname}${location.search}#${id}`); }, []);
+  const openVisit = useCallback((id) => { go("analytics"); setVisit(id); }, [go]);
+  const open = useCallback((to) => {
+    go(to.page);
+    setTarget((t) => ({ ...to, n: (t?.n || 0) + Math.random() })); // a new number starts the page afresh
+    if (to.mail) db.from("inquiries").update({ seen: true }).eq("id", to.mail).then(readInbox);
+  }, [go, readInbox]);
+  useEffect(() => {
+    const key = (e) => { if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !document.querySelector(".nc-studio")) { e.preventDefault(); setFinding((v) => !v); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  const saver = useRef(null);
   const doSave = async () => {
     setBusy(true);
     const bad = await save();
@@ -62,6 +103,12 @@ function Console({ night, setNight }) {
     setBusy(false);
     say(bad.length ? `Not everything was saved. ${bad.join(" ")}` : "Saved. The site is updated.");
   };
+  useEffect(() => { saver.current = doSave; });
+  const actions = useMemo(() => [
+    ...(dirty.length ? [{ name: "Save and publish", run: () => saver.current() }] : []),
+    { name: "Record a video", run: () => go("video") }, { name: "Check the site now", run: () => { go("health"); health.run(); } },
+    { name: night ? "Turn night vision off" : "Turn night vision on", run: () => setNight(!night) }, { name: "Open the site in a new tab", run: () => window.open("/", "_blank", "noopener") },
+  ], [dirty.length, go, health.run, night, setNight]); // eslint-disable-line react-hooks/exhaustive-deps
   const closed = soonState(saved.site_settings[0].design_options?.maintenance || {}, now) === "soon";
   const fresh = inbox.filter((m) => !m.seen).length;
 
@@ -71,6 +118,7 @@ function Console({ night, setNight }) {
         <Logo /><b className="text-[17px] tracking-tight">{saved.profile[0]?.name_en || "Site"}</b>
         <div className="ml-auto flex items-center gap-2">
           {closed && <button type="button" className="nc-chip" style={{ color: "var(--amber)" }} onClick={() => go("soon")}><Construction size={14} />Site closed</button>}
+          <button type="button" className="nc-chip" onClick={() => setFinding(true)} aria-label="Quick search (Ctrl+K)"><Glass size={15} /><span className="nc-wide">Search</span><kbd className="mono nc-wide text-[11px]" style={{ color: "var(--faint)" }}>Ctrl K</kbd></button>
           <Clock />
           <span className="nc-chip nc-wide" style={{ paddingRight: 7 }}><Eye size={15} />Night vision<Switch name="Night vision (N)" on={night} set={setNight} /></span>
           <a className="nc-chip" href="/" target="_blank" rel="noreferrer"><ExternalLink size={14} />Open site</a>
@@ -82,17 +130,20 @@ function Console({ night, setNight }) {
           {PAGES.map(([id, name, Icon]) => (
             <button key={id} type="button" aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
               <Icon size={17} />{name}{id === "inbox" && fresh > 0 && <span className="mono ml-auto rounded-full px-1.5 text-[11px] max-lg:absolute max-lg:right-1 max-lg:top-1" style={{ background: "var(--red)", color: "#1a0504" }}>{fresh}</span>}
+              {id === "health" && broken > 0 && <span className="mono ml-auto rounded-full px-1.5 text-[11px] max-lg:absolute max-lg:right-1 max-lg:top-1" style={{ background: "var(--red)", color: "#1a0504" }}>{broken}</span>}
             </button>
           ))}
         </nav>
         <main className="nc-page">
-          {page === "overview" && <Overview inbox={inbox} go={go} openVisit={openVisit} />}
+          {page === "overview" && <Overview inbox={inbox} go={go} openVisit={openVisit} health={health.result} />}
           {page === "analytics" && <Suspense fallback={null}><Analytics key={visit} current={designById(designNow(saved.site_settings[0])).id} open={visit} /></Suspense>}
-          {page === "editor" && <Editor />}
+          {page === "editor" && <Editor key={target?.n} target={target} />}
           {page === "designs" && <Designs />}
+          {page === "video" && <Suspense fallback={null}><Recorder /></Suspense>}
           {page === "soon" && <Soon />}
-          {page === "inbox" && <Inbox inbox={inbox} reload={readInbox} say={say} />}
+          {page === "inbox" && <Inbox key={target?.n} start={target?.mail} inbox={inbox} reload={readInbox} say={say} />}
           {page === "files" && <Files say={say} />}
+          {page === "health" && <Health health={health} open={open} />}
           {page === "settings" && <Settings />}
         </main>
       </div>
@@ -103,6 +154,7 @@ function Console({ night, setNight }) {
           <button type="button" className="nc-btn is-go" onClick={doSave} disabled={busy}>{busy ? "Saving…" : "Save and publish"}</button>
         </div>
       )}
+      {finding && <Search pages={PAGES} actions={actions} inbox={inbox} open={open} onClose={() => setFinding(false)} />}
       {note && <div className="nc-toast" role="status">{note}</div>}
     </div>
   );
