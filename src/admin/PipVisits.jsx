@@ -6,7 +6,7 @@ import { DAY, ago, count, country, num, pct, sourceOf, summary, time, timeline }
 import { Empty, Panel, Seg } from "./ui";
 
 const RANGES = [["1", "24 hours"], ["7", "7 days"], ["30", "30 days"], ["90", "90 days"]];
-const PAGES = { "/": "Home", "/tools": "All tools", "/build": "Website editor", "/edit": "Editing a project", "/view": "Shared project", "/gh": "GitHub project", "/open": "Open a file", "/privacy": "Your data", "/other": "Other" };
+const PAGES = { "/": "Home", "/tools": "All tools", "/saved": "Saved", "/me": "Me", "/how": "Guides", "/new": "What’s new", "/build": "Website editor", "/edit": "Editing a project", "/view": "Shared project", "/gh": "GitHub project", "/open": "Open a file", "/privacy": "Your data", "/other": "Other" };
 
 function Tally({ name, value, was, now }) {
   const up = was ? Math.round(((now - was) / was) * 100) : null;

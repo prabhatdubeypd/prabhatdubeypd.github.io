@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChartNoAxesCombined, CircleAlert, CircleCheck, CircleDashed, CircleDot, ExternalLink, GitCommitHorizontal, RotateCw, Search as Glass } from "lucide-react";
+import PipPreview from "./PipPreview";
 import PipVisits from "./PipVisits";
 import { Bars } from "./charts";
 import { ago, num } from "./stats";
@@ -75,6 +76,8 @@ export default function Pip() {
         <Fact name="Site answers in" value={data?.up?.ok ? `${(data.up.ms / 1000).toFixed(2)} s` : null} more="Measured from this device" />
         <Fact name="Your plan" value={f && `${done} of ${f.progress.length}`} more="parts are done" />
       </div>
+
+      <PipPreview tools={f?.tools} groups={f?.groups} />
 
       <PipVisits tools={f?.tools} />
 
