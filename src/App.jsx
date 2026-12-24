@@ -31,7 +31,9 @@ import { logEvent } from "./lib/siteExtras";
 import { startTracking, watchDoor } from "./lib/tracker";
 
 const BackSoon = lazy(() => import("./designs/soon/BackSoon.jsx"));
-const Door = lazy(() => import("./designs/door/Door.jsx"));
+const loadDoor = () => import("./designs/door/Door.jsx");
+if (window.location.pathname === "/" && !window.location.hash) loadDoor().catch(() => {}); // most visitors see it first
+const Door = lazy(loadDoor);
 
 // when the graphics card drops a 3D picture, browsers paint it solid white: show the page behind it until it is back
 const hide = (on) => (e) => { if (e.target.style) e.target.style.visibility = on ? "hidden" : ""; };

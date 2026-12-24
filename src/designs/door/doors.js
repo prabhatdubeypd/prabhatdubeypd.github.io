@@ -1,5 +1,5 @@
 /* How each design is announced on the front door: what hangs on the rope (src/designs/swing/objects.js), its
-   colours, its typeface and a line in Hindi. The pictures are public/door/<id>-d.webp (wide) and -m.webp (tall).
+   colours, its typeface and a line in Hindi. The pictures are public/door/<id>-d.webp (wide), -m.webp (tall) and -s.webp (small, for the cards).
    A new design needs a line here, two pictures, and its own object. */
 const SERIF = 'Georgia, "Times New Roman", serif';
 const DOORS = {

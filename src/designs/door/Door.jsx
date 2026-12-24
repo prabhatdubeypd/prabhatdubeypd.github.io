@@ -13,6 +13,8 @@ import "./door.css";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 const other = (id, from) => { const list = from.filter((x) => x.id !== id); return list[Math.floor(Math.random() * list.length)].id; };
+/** Fetches the big picture of a design, so it is there when the rope shows it. The cards have small ones of their own. */
+const big = (id) => { new Image().src = `/door/${id}-${window.matchMedia("(max-aspect-ratio: 4/5)").matches ? "m" : "d"}.webp`; };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The front door: every design hangs on a rope that wipes between its name and its picture.
@@ -51,6 +53,7 @@ export default function Door({ today, hide = [], onLook, onOpen, leaving }) {
   const pick = (id) => new Promise((ok) => {
     if (id === next) { ok(); return; }
     setNext(id);
+    big(id);
     swing.current.show(doorOf(id).hangs, null, () => { setUp(id); ok(); });
   });
   // the plan changed (admin preview, or a new day since the last visit) before anybody picked, or the one
@@ -80,7 +83,7 @@ export default function Door({ today, hide = [], onLook, onOpen, leaving }) {
   const shot = (x) => (
     <picture key={x.id}>
       <source media="(max-aspect-ratio: 4/5)" srcSet={`/door/${x.id}-m.webp`} />
-      <img src={`/door/${x.id}-d.webp`} alt="" draggable="false" />
+      <img src={`/door/${x.id}-d.webp`} alt="" draggable="false" fetchPriority="high" />
     </picture>
   );
   return (
@@ -111,7 +114,7 @@ export default function Door({ today, hide = [], onLook, onOpen, leaving }) {
             {list.map((x) => (
               <li key={x.id}>
                 <button type="button" aria-pressed={x.id === next} disabled={going} onClick={() => { if (!busy.current) pick(x.id); }}>
-                  <img src={`/door/${x.id}-d.webp`} alt={`${w.preview} ${x.name}`} draggable="false" />
+                  <img src={`/door/${x.id}-s.webp`} alt={`${w.preview} ${x.name}`} draggable="false" decoding="async" onPointerEnter={() => big(x.id)} />
                   <span>{x.name}{x.id === today && <small>{w.today}</small>}</span>
                 </button>
               </li>
