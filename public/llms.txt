@@ -17,7 +17,6 @@
 - [edormy](https://edormy.in): Edormy is a student platform for connecting and collaborating with the right study partners, built with a modern and responsive experience.
 - ProjectEdu: A Google Classroom-style app for students and teachers.
 - [Personal Portfolio](https://stutitiwarii.github.io): A creative personal portfolio showcasing projects, brand campaigns, and YouTube video previews through an interactive, mobile-inspired experience.
-- [Pip Lab](https://lab.prabhatdubey.com/): 75+ free online tools for PDF, photos, video, study and work
 
 ## Links
 
