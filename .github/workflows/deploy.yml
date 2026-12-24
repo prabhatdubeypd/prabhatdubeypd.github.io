@@ -44,3 +44,7 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # tells search engines that take part in IndexNow (Bing, Yandex and others) that the page is new. The key is public, it only proves who sent it.
+      - name: Tell search engines
+        continue-on-error: true
+        run: curl -s -m 20 -o /dev/null -w "%{http_code}\n" "https://api.indexnow.org/indexnow?url=https://prabhatdubey.com/&key=e15b58261409f910c537ac3d0ca4e811"

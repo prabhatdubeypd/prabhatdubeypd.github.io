@@ -1,0 +1,27 @@
+# Prabhat Dubey
+
+> Full Stack Developer. Portfolio of Prabhat Dubey, Developer. Explore my websites, apps and UI/UX work, and get in touch.
+
+## Projects
+
+- Dobify: E-commerce laundry app, live on Google Play.
+- PikaGo: A delivery app.
+- [Voyage 360](https://voyage360.co): Voyage 360 is a bilingual travel website with a 3D scroll story, trip kits with online payment, live forex rates, an installable app and a full admin for the team to run bookings, offers and content.
+- Dobify Store: App for store staff to manage orders; customers can use it too.
+- HisabBook: A Khatabook-style ledger app.
+- [leoworks](https://leoworks.in): LeoWorks is a creative digital agency website showcasing services in web development, app development, and digital solutions with a modern, professional design.
+- Dobify Admin Dashboard: Admin dashboard to run the Dobify platform.
+- Todo List: A simple task manager app.
+- [Dobify](https://dobify.in): Dobify is an on-demand laundry and ironing app designed to make doorstep services simple and convenient through a seamless mobile experience.
+- edormy: Edormy is a student platform for connecting and collaborating with the right study partners, built with a modern and responsive experience.
+- [edormy](https://edormy.in): Edormy is a student platform for connecting and collaborating with the right study partners, built with a modern and responsive experience.
+- ProjectEdu: A Google Classroom-style app for students and teachers.
+- [Personal Portfolio](https://stutitiwarii.github.io): A creative personal portfolio showcasing projects, brand campaigns, and YouTube video previews through an interactive, mobile-inspired experience.
+- [Pip Lab](https://lab.prabhatdubey.com/): 75+ free online tools for PDF, photos, video, study and work
+
+## Links
+
+- [Portfolio](https://prabhatdubey.com/)
+- https://www.instagram.com/prabhat.dubeyy?psln=MWF6YWdlZDNjazBqeg==
+- https://www.linkedin.com/in/prabhat-dubey-yuknow/
+- https://github.com/prabhatdubeypd
