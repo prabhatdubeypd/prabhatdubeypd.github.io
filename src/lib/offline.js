@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 
 /* Saves the whole site on the visitor's device, quietly, after the page has finished loading. From then on
    it opens and works without internet. public/sw.js answers from these same caches. */
-const VERSION = "v3";
+const VERSION = "v4";
 const [SHELL, ASSETS, IMGS, VIDEOS] = ["shell", "assets", "img", "video"].map((n) => `${n}-${VERSION}`);
 
 // content that is only read when something is opened (games, card, privacy). The rest was read by the page.

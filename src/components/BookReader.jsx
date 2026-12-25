@@ -39,6 +39,14 @@ function DeviceVideo({ src, poster, active, muted, onRatio }) {
     if (active) v.play().catch(() => {});
     else v.pause();
   }, [active, muted, armed]);
+  // the picture shown first gives the screen its shape, so there are no black bars before the video loads
+  useEffect(() => {
+    if (!poster) return;
+    const im = new Image();
+    im.onload = () => { if (!ref.current?.videoWidth && im.naturalWidth) onRatio?.(im.naturalWidth / im.naturalHeight); };
+    im.src = poster;
+    return () => { im.onload = null; };
+  }, [poster, onRatio]);
   const report = (e) => {
     const v = e.currentTarget;
     if (v.videoWidth && v.videoHeight) onRatio?.(v.videoWidth / v.videoHeight);

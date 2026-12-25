@@ -9,7 +9,7 @@ async function savingFetch(input, init) {
   const res = await fetch(input, init);
   if (mine && res.ok) {
     const copy = res.clone();
-    caches.open("data-v3").then((c) => c.put(String(input), copy)).catch(() => {});
+    caches.open("data-v4").then((c) => c.put(String(input), copy)).catch(() => {});
   }
   return res;
 }

@@ -1,6 +1,6 @@
 // Keeps the site working without internet. The page itself fills these caches (src/lib/offline.js uses
 // the same names); this file answers from them. Bump VERSION in both whenever the rules here change.
-const VERSION = "v3";
+const VERSION = "v4";
 const [SHELL, ASSETS, DATA, IMGS, VIDEOS] = ["shell", "assets", "data", "img", "video"].map((n) => `${n}-${VERSION}`);
 const KEEP = [SHELL, ASSETS, DATA, IMGS, VIDEOS];
 const SLOW = 6000; // a connection that takes longer than this is treated as offline when a saved copy exists
