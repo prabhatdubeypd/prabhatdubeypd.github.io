@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bot, ChartNoAxesCombined, Clapperboard, Construction, ExternalLink, Eye, HeartPulse, Images, Inbox as InboxIcon, LayoutDashboard, LogOut, Palette, PencilLine, Search as Glass, SlidersHorizontal } from "lucide-react";
+import { Bot, ChartNoAxesCombined, Clapperboard, Construction, ExternalLink, Eye, HeartPulse, Images, Inbox as InboxIcon, LayoutDashboard, LayoutTemplate, LogOut, Palette, PencilLine, Search as Glass, SlidersHorizontal } from "lucide-react";
 import "./admin.css";
 import { soonState } from "../lib/backSoon";
 import { designById } from "../designs/registry";
@@ -17,11 +17,12 @@ import { Switch } from "./ui";
 
 const Analytics = lazy(() => import("./Analytics"));
 const Pip = lazy(() => import("./Pip"));
+const Templates = lazy(() => import("./Templates"));
 const Recorder = lazy(() => import("./Recorder"));
 const FONTS = "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap";
 const PAGES = [
   ["overview", "Overview", LayoutDashboard], ["analytics", "Analytics", ChartNoAxesCombined], ["editor", "Site editor", PencilLine],
-  ["designs", "Designs", Palette], ["pip", "Pip Lab", Bot], ["video", "Video", Clapperboard], ["soon", "Back soon", Construction], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["health", "Site health", HeartPulse], ["settings", "Settings", SlidersHorizontal],
+  ["designs", "Designs", Palette], ["templates", "Templates", LayoutTemplate], ["pip", "Pip Lab", Bot], ["video", "Video", Clapperboard], ["soon", "Back soon", Construction], ["inbox", "Enquiries", InboxIcon], ["files", "Files", Images], ["health", "Site health", HeartPulse], ["settings", "Settings", SlidersHorizontal],
 ];
 
 const Logo = () => (
@@ -141,6 +142,7 @@ function Console({ night, setNight }) {
           {page === "editor" && <Editor key={target?.n} target={target} />}
           {page === "designs" && <Designs />}
           {page === "pip" && <Suspense fallback={null}><Pip /></Suspense>}
+          {page === "templates" && <Suspense fallback={null}><Templates say={say} /></Suspense>}
           {page === "video" && <Suspense fallback={null}><Recorder /></Suspense>}
           {page === "soon" && <Soon />}
           {page === "inbox" && <Inbox key={target?.n} start={target?.mail} inbox={inbox} reload={readInbox} say={say} />}

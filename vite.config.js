@@ -20,7 +20,7 @@ function offlineList() {
       const designs = folders('').filter((d) => folders(d).includes('frames'))
       const list = {
         // the admin needs the internet anyway
-        assets: Object.keys(bundle).filter((f) => f.startsWith('assets/') && !/\/(Admin|Analytics|Pip|Sky)-/.test(f)).map((f) => `/${f}`),
+        assets: Object.keys(bundle).filter((f) => f.startsWith('assets/') && !/\/(Admin|Analytics|Pip|Sky|Templates)-/.test(f)).map((f) => `/${f}`),
         files: ['', 'icons', 'door', ...designs].flatMap(files).filter((f) => /\.(webp|png|svg|ico)$|manifest\.json$/.test(f)),
         frames: Object.fromEntries(designs.map((d) => [d, { d: film(`${d}/frames`, 'd'), m: film(`${d}/frames`, 'm') }])),
       }

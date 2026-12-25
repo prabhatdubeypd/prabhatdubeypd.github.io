@@ -6,10 +6,10 @@ import { Panel, Seg, useSize } from "./ui";
 const SITE = "https://lab.prabhatdubey.com", SIZES = { phone: [390, 844], tablet: [820, 1180], desktop: [1440, 900] };
 const PAGES = [["", "Home"], ["tools", "Tools"], ["saved", "Saved"], ["me", "Me"], ["open", "Open a file"], ["build", "Website editor"], ["how", "Guides"], ["new", "What’s new"], ["privacy", "Your data"]];
 
-function Frame({ device, src, w, h }) {
+export function Frame({ device, src, w, h, title = `Pip Lab on a ${device}` }) {
   const [dw, dh] = SIZES[device], s = Math.min(w / dw, h / dh, 1);
   if (s <= 0) return null;
-  return <div className="nc-frame" style={{ width: dw * s, height: dh * s, borderRadius: device === "phone" ? 22 : 14 }}><iframe src={src} title={`Pip Lab on a ${device}`} width={dw} height={dh} allow="clipboard-read; clipboard-write; camera; microphone; fullscreen" style={{ transform: `scale(${s})` }} /></div>;
+  return <div className="nc-frame" style={{ width: dw * s, height: dh * s, borderRadius: device === "phone" ? 22 : 14 }}><iframe src={src} title={title} width={dw} height={dh} allow="clipboard-read; clipboard-write; camera; microphone; fullscreen" style={{ transform: `scale(${s})` }} /></div>;
 }
 
 export default function PipPreview({ tools = [], groups = [] }) {
