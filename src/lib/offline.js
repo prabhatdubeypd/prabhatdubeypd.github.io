@@ -58,14 +58,14 @@ async function saveSite() {
   await Promise.all(LATER.map((ask) => ask()));
   const rows = await Promise.all(WITH_FILES.map((t) => supabase.from(t).select("*").then((r) => r.data || [])));
   const card = await Promise.all([LATER[0](), LATER[2](), LATER[3]()]).then((r) => r.map((x) => x.data));
-  const files = JSON.stringify([rows, card]).match(/https?:\/\/[^"\\]+?\/storage\/v1\/object\/public\/[^"\\]+/g) || [];
+  const files = JSON.stringify([rows, card]).match(/https?:\/\/[^"\\]+?\/(?:storage\/v1\/object\/public|media)\/[^"\\]+/g) || [];
   await save(IMGS, files.filter((u) => /\.(png|jpe?g|webp|avif|gif|svg)$/i.test(u)));
 
   if (frugal) return;
   const tall = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
   await save(IMGS, list.frames[document.documentElement.dataset.design]?.[tall ? "m" : "d"] || []);
 
-  // the project videos are 20 to 40 MB each: only for people who installed the site, and never on mobile data
+  // the project videos are the heaviest files: only for people who installed the site, and never on mobile data
   if (isStandalone() && link?.type !== "cellular") await save(VIDEOS, files.filter((u) => /\.(mp4|webm|mov)$/i.test(u)));
 }
 

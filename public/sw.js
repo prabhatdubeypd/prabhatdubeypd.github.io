@@ -74,7 +74,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   const own = url.origin === self.location.origin;
 
-  if (req.destination === "video") { if (!own) e.respondWith(video(req)); return; }
+  if (req.destination === "video") { e.respondWith(video(req)); return; }
   if (req.headers.has("range")) return;
 
   // the page itself: only a copy of the real home page is kept, never the 404 redirect page
@@ -85,6 +85,7 @@ self.addEventListener("fetch", (e) => {
   if (own) {
     if (url.pathname.startsWith("/assets/")) e.respondWith(cacheFirst(e, ASSETS)); // hashed names never change
     else if (url.pathname.includes("/frames/")) e.respondWith(cacheFirst(e, IMGS));
+    else if (url.pathname.startsWith("/media/")) e.respondWith(staleWhileRevalidate(e, IMGS)); // project pictures
     else if (/\.(webp|png|svg|ico)$|^\/manifest\.json$/.test(url.pathname)) e.respondWith(staleWhileRevalidate(e, SHELL));
     return;
   }
