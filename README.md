@@ -1,16 +1,43 @@
-# React + Vite
+# Prabhat Dubey: portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My portfolio as a full stack developer, live at **[prabhatdubey.com](https://prabhatdubey.com)**.
 
-Currently, two official plugins are available:
+The work sits on a shelf of books. Pick one, it opens, and every project inside plays a short film of itself on a phone or a monitor.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![The bookshelf covers](public/media/cover-web.webp)
 
-## React Compiler
+## What it does
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Books for each kind of work:** web, apps, UI/UX and what I do beyond code
+- **More than one look:** several full designs share the same content
+- **Two languages:** English and Hindi
+- **Day and night:** the room follows a lamp you can pull
+- **Small games** hidden in the page
+- **A private admin** for editing the words, projects and pictures
+- **Works offline** after the first visit
 
-## Expanding the ESLint configuration
+## Built with
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+React, Vite, Tailwind CSS, Motion and Supabase. It is published with GitHub Pages.
+
+## Run it
+
+You need Node 20 or newer and your own Supabase project.
+
+```bash
+npm install
+npm run dev
+```
+
+Put these in a file called `.env`:
+
+```
+VITE_SUPABASE_URL=your project address
+VITE_SUPABASE_ANON_KEY=your public key
+```
+
+`npm run build` makes the finished site in `dist`. Every push to `main` puts it live.
+
+## Contact
+
+[contact@prabhatdubey.com](mailto:contact@prabhatdubey.com)

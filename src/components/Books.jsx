@@ -42,7 +42,7 @@ const SLOT = 310; // width of one door slot
 const ARCH_W = 270; // arch (door) width
 const ARCH_H = 470; // arch (door) height = slot height
 const OPEN_MS = 1000; // time the cover takes to open before the zoom starts
-const SHOW_TITLE = true; // true = gold title, author and number on top of the cover image; false = image only
+const SHOW_TITLE = true; // true = gold title and number on top of the cover image; false = image only
 
 const splitQ = (q) => {
   const m = q.match(/^([\s\S]*?)\{([\s\S]+?)\}([\s\S]*)$/);
@@ -380,9 +380,9 @@ function TitlePage({ c, lang, dark, stage = "rest", phraseRef }) {
 }
 
 /* ---------- Real cover image, lit like a real hardcover ---------- */
-function ImageCover({ c, title, byline, numeral, open }) {
+function ImageCover({ c, title, numeral, open }) {
   const longest = Math.max(...title.split(/\s+/).map((w) => [...w].length), 1);
-  const fit = Math.max(15, Math.min(23, 132 / (longest * 0.6)));
+  const fit = Math.max(12, Math.min(20, 116 / (longest * 0.6))); // the longest word must stay inside the gold plate
   return (
     <div
       style={{
@@ -418,7 +418,7 @@ function ImageCover({ c, title, byline, numeral, open }) {
       {SHOW_TITLE && (
         <div
           className="absolute flex flex-col items-center justify-center text-center"
-          style={{ top: 0, bottom: 0, left: 52, right: 17, padding: "0 10px" }}
+          style={{ top: "61.9%", height: "21.8%", left: "27.6%", right: "14.5%", padding: "0 6px" }}
         >
           <h3
             className="font-serif font-bold"
@@ -430,10 +430,7 @@ function ImageCover({ c, title, byline, numeral, open }) {
           >
             {title}
           </h3>
-          <p className="mt-4 font-serif text-[9px] uppercase tracking-[0.4em]" style={{ color: "#e8c15a", textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
-            {byline}
-          </p>
-          <p className="mt-1.5 font-serif text-[11px] tracking-[0.3em]" style={{ color: "#c9972f", textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
+          <p className="mt-1 font-serif text-[10px] tracking-[0.3em]" style={{ color: "#c9972f", textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
             {numeral}
           </p>
         </div>
@@ -453,8 +450,8 @@ function ImageCover({ c, title, byline, numeral, open }) {
 }
 
 /* ---------- Premium cover (front) ---------- */
-function CoverFront({ c, title, byline, numeral, open }) {
-  if (c.cover) return <ImageCover c={c} title={title} byline={byline} numeral={numeral} open={open} />;
+function CoverFront({ c, title, numeral, open }) {
+  if (c.cover) return <ImageCover c={c} title={title} numeral={numeral} open={open} />;
   const dark = shade(c.color, 45);
   // auto-fit the title so the longest word always stays inside the frame
   const longest = Math.max(...title.split(/\s+/).map((w) => [...w].length), 1);
@@ -526,9 +523,6 @@ function CoverFront({ c, title, byline, numeral, open }) {
           {title}
         </h3>
         <div className="mt-3">{ornament}</div>
-        <p className="mt-4 font-serif text-[9px] uppercase tracking-[0.4em]" style={{ color: "#e8c15a" }}>
-          {byline}
-        </p>
         <p className="mt-1.5 font-serif text-[11px] tracking-[0.3em]" style={{ color: "#c9972f" }}>
           {numeral}
         </p>
@@ -551,7 +545,7 @@ function CoverFront({ c, title, byline, numeral, open }) {
 // open    = the cursor is on this book (lit, cover ajar)
 // anyOpen = some book is open (the others fade)
 // opening = it was clicked: cover swings fully open, then the zoom starts
-function ShelfBook({ c, index, lang, dark: themeDark, room: dark, open, anyOpen, opening, anim, hover, lite, byline, pageRef, onClick, onOpen, onLeave }) {
+function ShelfBook({ c, index, lang, dark: themeDark, room: dark, open, anyOpen, opening, anim, hover, lite, pageRef, onClick, onOpen, onLeave }) {
   const title = tx(c.name, lang);
   const dk = shade(c.color, 45);
   const tilt = open && hover && !opening;
@@ -728,7 +722,7 @@ function ShelfBook({ c, index, lang, dark: themeDark, room: dark, open, anyOpen,
                       animate={{ rotateY: opening ? -112 : open ? -30 : 0 }}
                       transition={anim ? { duration: 1.1, ease: soft } : { duration: 0 }}
                     >
-                      <CoverFront c={c} title={title} byline={byline} numeral={numeral} open={open} />
+                      <CoverFront c={c} title={title} numeral={numeral} open={open} />
                       {/* inside of the cover */}
                       <div
                         style={{
@@ -751,7 +745,7 @@ function ShelfBook({ c, index, lang, dark: themeDark, room: dark, open, anyOpen,
 }
 
 /* ---------- Text beside the open door (title, intro, checklist) ---------- */
-function InfoPanel({ c, index, lang, dark, byline, wrap, touch, label, onEnter }) {
+function InfoPanel({ c, index, lang, dark, wrap, touch, label, onEnter }) {
   const title = tx(c.name, lang);
   const answer = tx(c.answer, lang) || tx(c.desc, lang);
   const facts = (tx(c.facts, lang) || []).slice(0, 4);
@@ -776,7 +770,7 @@ function InfoPanel({ c, index, lang, dark, byline, wrap, touch, label, onEnter }
       transition={{ duration: 0.4, ease: soft }}
     >
       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#a07a2a" }}>
-        {numeral} · {byline}
+        {numeral}
       </p>
       <h3 className="mt-2 font-serif text-[40px] font-bold leading-[1.05] md:text-[46px]">{title}</h3>
       <p className="mt-3 max-w-md text-[14px] leading-relaxed opacity-70">{answer}</p>
@@ -1193,7 +1187,7 @@ function Wall({ dark, night, lamp, onLamp, parallax, onClick, header, children }
 /* ---------- Section ---------- */
 export default function Books() {
   const { lang, theme } = useSettings();
-  const { profile, categories, projects, features, t } = useData();
+  const { categories, projects, features, t } = useData();
   const dark = theme === "dark";
     const night = useNight();
   const roomDark = dark || night; // the room is dark at night, or when the site theme is dark
@@ -1238,7 +1232,6 @@ export default function Books() {
 
   const anim = features.bookAnimation !== false;
   const hover = features.hoverEffects !== false;
-  const byline = tx(profile.name, lang).split(" ")[0].toUpperCase();
 
   const listFor = (id) => projects.filter((p) => p.categories.includes(id));
   const active = categories.find((c) => c.id === activeId);
@@ -1396,7 +1389,6 @@ export default function Books() {
                       index={curIndex}
                       lang={lang}
                       dark={dark}
-                      byline={byline}
                       wrap={wrap}
                       touch={touch}
                       label={t("click_to_enter")}
@@ -1420,7 +1412,6 @@ export default function Books() {
                   anim={anim}
                   hover={hover}
                   lite={phone}
-                  byline={byline}
                   pageRef={(el) => { pageRefs.current[c.id] = el; }}
                   onClick={() => onBookClick(c.id)}
                   onOpen={() => onOpen(c.id)}

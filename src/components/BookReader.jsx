@@ -329,7 +329,7 @@ function ProjectCard({ p, i, c, lang, t, active, muted }) {
               {t("visit")} ↗
             </a>
           )}
-          {p.video && (
+          {p.video && p.status !== "info" && (
             <p className="flex items-center gap-2 text-xs opacity-60">
               <span className="h-2 w-2 rounded-full bg-green-600" /> {t("screen_recording")}
             </p>
@@ -343,21 +343,23 @@ function ProjectCard({ p, i, c, lang, t, active, muted }) {
 /* ---------- Slide wrapper ----------
    desktop: sticky stacking, each slide comes up over the one before (as before)
    phones : a plain list, each card only as tall as its text, small gap between cards */
+const PILE = 3; // covered slides that still peek out above the current one
 function StackCard({ i, n, progress, children }) {
   const desktop = useDesktop();
-  const end = 1 - (n - 1 - i) * 0 ; // keeps the same scale curve
-  const from = i / Math.max(n - 1, 1);
-  const depth = n - 1 - i; // how many slides will come over this one
-  const scale = useTransform(progress, [from, end], [1, Math.max(0.78, 1 - depth * 0.045)]);
-  const rotateX = useTransform(progress, [from, end], [0, depth ? 3 : 0]);
-  const dim = useTransform(progress, [from, end], [0, Math.min(0.35, depth * 0.1)]);
+  // how many slides have come over this one so far; everything follows it, so the pile looks the same with 5 or 50 projects
+  const over = useTransform(progress, (p) => Math.max(0, p * (n - 1) - i));
+  const y = useTransform(progress, (p) => 22 * Math.min(PILE, Math.max(0, i - Math.max(0, p * (n - 1) - PILE))));
+  const scale = useTransform(over, (o) => 1 - Math.min(o, PILE + 1) * 0.03);
+  const rotateX = useTransform(over, (o) => Math.min(o, PILE));
+  const dim = useTransform(over, (o) => Math.min(0.35, o * 0.1));
+  const visibility = useTransform(over, (o) => (o > PILE + 1 ? "hidden" : "visible")); // fully covered: not drawn
   return (
     <div
       className={desktop ? "sticky top-0 flex h-screen items-center justify-center px-4" : "px-3 pb-4"}
       style={desktop ? { perspective: 1400 } : undefined}
     >
       <motion.div
-        style={desktop ? { scale, rotateX, top: `calc(3vh + ${i * 22}px)`, transformOrigin: "top center" } : undefined}
+        style={desktop ? { scale, rotateX, y, visibility, top: "3vh", transformOrigin: "top center" } : undefined}
         className="relative mx-auto h-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-surface p-5 shadow-[0_30px_80px_rgba(0,0,0,.22)] md:h-[72vh] md:min-h-[460px] md:rounded-[2.5rem] md:p-12"
       >
         {children}
