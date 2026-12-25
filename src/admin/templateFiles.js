@@ -48,4 +48,5 @@ export async function openTemplate(id) {
   if (worker.state !== "activated") await new Promise((ok) => worker.addEventListener("statechange", () => worker.state === "activated" && ok()));
   return `${VIEW}${id}/`;
 }
+// kept on this device until you sign out, so each one is downloaded only once (the free plan counts downloads)
 export const forgetTemplates = () => globalThis.caches?.delete(CACHE).catch(() => {});

@@ -71,7 +71,7 @@ export default function Templates({ say }) {
     setBad(!error ? "" : /PGRST205|42P01/.test(error.code) ? "The database is not ready for templates yet. Run supabase/templates.sql in the Supabase SQL editor." : error.message);
     setList(data || []);
   }), []);
-  useEffect(() => { read(); return () => { forgetTemplates(); }; }, [read]);
+  useEffect(() => { read(); }, [read]);
   const add = async (e) => {
     const files = [...e.target.files], wrong = [];
     e.target.value = "";

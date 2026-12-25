@@ -13,6 +13,7 @@ import { checkSite, lastCheck } from "./checks";
 import { Files, Inbox, Overview, Settings } from "./Pages";
 import Search from "./Search";
 import Soon from "./Soon";
+import { forgetTemplates } from "./templateFiles";
 import { Switch } from "./ui";
 
 const Analytics = lazy(() => import("./Analytics"));
@@ -124,7 +125,7 @@ function Console({ night, setNight }) {
           <Clock />
           <span className="nc-chip nc-wide" style={{ paddingRight: 7 }}><Eye size={15} />Night vision<Switch name="Night vision (N)" on={night} set={setNight} /></span>
           <a className="nc-chip" href="/" target="_blank" rel="noreferrer"><ExternalLink size={14} />Open site</a>
-          <button type="button" className="nc-chip" onClick={() => { if (!dirty.length || confirm("Leave without saving your changes?")) db.auth.signOut(); }} aria-label="Sign out"><LogOut size={15} /></button>
+          <button type="button" className="nc-chip" onClick={() => { if (!dirty.length || confirm("Leave without saving your changes?")) { forgetTemplates(); db.auth.signOut(); } }} aria-label="Sign out"><LogOut size={15} /></button>
         </div>
       </header>
       <div className="nc-main">
