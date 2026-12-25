@@ -35,7 +35,7 @@ export async function removeTemplate(id) {
 /** Downloads a built site with the admin's login and makes it openable at /template-view/<id>/ in this browser only. */
 export async function openTemplate(id) {
   if (!("serviceWorker" in navigator)) throw new Error("This browser cannot show the preview.");
-  const reg = await navigator.serviceWorker.register(`${VIEW}sw.js`, { scope: VIEW });
+  const reg = await navigator.serviceWorker.register(`${VIEW}sw.js`, { scope: VIEW }).catch(() => { throw new Error("this browser blocks it. Open the admin in Chrome or Edge."); });
   const cache = await caches.open(CACHE), done = `${VIEW}${id}/__done`;
   if (!(await cache.match(done))) {
     const { data, error } = await db.storage.from(BUCKET).download(`${id}.tpl`);
