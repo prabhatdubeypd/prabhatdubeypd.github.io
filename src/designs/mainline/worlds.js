@@ -1,3 +1,4 @@
+import { productsFirst } from "../../lib/order";
 import { useMemo } from "react";
 import { useData } from "../../context/DataContext";
 
@@ -41,7 +42,7 @@ export const wordOf = (p) => letters(p.title.en).filter((w) => w.length < 10).so
 export default function useLine() {
   const { projects, categories } = useData();
   return useMemo(() => {
-    const works = projects.filter((p) => p.status !== "info");
+    const works = productsFirst(projects.filter((p) => p.status !== "info"));
     const all = works.length ? works : projects;
     // six stops on the turntable: the ones with something to show first, never the same name twice
     const seen = new Set();

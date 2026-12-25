@@ -1,3 +1,4 @@
+import { productsFirst } from "../../lib/order";
 import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useData } from "../../context/DataContext";
@@ -32,7 +33,7 @@ export default function Projects({ onOpen }) {
   const copy = useCopy();
   const [filter, setFilter] = useState("all");
   const current = categories.find((c) => c.id === filter);
-  const list = useMemo(() => projects
+  const list = useMemo(() => (filter === "all" ? productsFirst(projects) : projects)
     .filter((p) => filter === "all" || p.categories.includes(filter))
     .sort((a, b) => (a.status === "info") - (b.status === "info")), [projects, filter]); // work first, hobbies after
   const shown = useMemo(() => arrange(list.filter(hasMedia)), [list]);

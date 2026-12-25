@@ -11,10 +11,10 @@
 - HisabBook: A ledger app for small shops, in progress. The cashbook, Google sign-in and business profile screens are built.
 - [leoworks](https://leoworks.in): LeoWorks is a creative digital agency website showcasing services in web development, app development, and digital solutions with a modern, professional design.
 - Todo List: A small, quick task app. Add a task, pick a day and time, and the phone reminds you. Tap to tick it off.
-- [Dobify](https://dobify.in): The Dobify laundry app in a browser. Search for clothes, see the price of every wash, set the quantity, and open the full bill of any order.
 - Dobify Admin Dashboard: The control room for Dobify, in your pocket. The team filters orders, opens the full bill, accepts jobs in one tap and follows revenue from the app and the stores.
-- edormy: A study partner app. It matches students by what one is strong in and the other needs, then gives them challenges, posts and chat to keep going together.
+- [Dobify](https://dobify.in): The Dobify laundry app in a browser. Search for clothes, see the price of every wash, set the quantity, and open the full bill of any order.
 - [edormy](https://edormy.in): Edormy on the web. Students share notes, doubts and polls for their exam, and find study partners matched to them. It opens with a logo built from moving particles.
+- edormy: A study partner app. It matches students by what one is strong in and the other needs, then gives them challenges, posts and chat to keep going together.
 - [Personal Portfolio](https://stutitiwarii.github.io): A personal portfolio for a storyteller. It has a cinematic opening, English and Hindi, light and dark looks, brand campaigns, and reels that play inside a phone.
 - ProjectEdu: Runs college projects from start to finish. Students form groups and ask for supervisors, and coordinators set the rules and see who is still without a team.
 - Zazzy: A soda shop concept that changes its whole mood with every flavor. Spin the cans in 3D, see what is inside, then build your own box of six.

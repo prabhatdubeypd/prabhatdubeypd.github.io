@@ -1,3 +1,4 @@
+import { productsFirst } from "../../lib/order";
 import { useMemo } from "react";
 import { useData } from "../../context/DataContext";
 import { COUNT } from "./geometry";
@@ -10,7 +11,7 @@ export default function useWorks() {
   const { projects: rows, categories } = useData();
   return useMemo(() => {
     let mat = 0; // photos hang on mats of different colours, one after another
-    const projects = rows.map((p) => (p.image ? { ...p, mat: mat++ } : p));
+    const projects = productsFirst(rows).map((p) => (p.image ? { ...p, mat: mat++ } : p));
     const works = projects.filter((p) => p.status !== "info");
     const hobbies = projects.filter((p) => p.status === "info");
     const all = works.length ? works : projects;

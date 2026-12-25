@@ -63,7 +63,7 @@ try {
     }
     const fun = books.filter((b) => /hobb|interest|passion|fun|beyond/i.test(`${b.id} ${b.name_en}`)).map((b) => b.id), isHobby = (x) => (x.categories || []).some((c) => fun.includes(c));
     console.log(`[meta] books: ${books.map((b) => `${b.id} = ${b.name_en}`).join(", ")}`);
-    work = w.filter((x) => x.title_en && !isHobby(x) && !/pip lab/i.test(x.title_en)); likes = w.filter((x) => x.title_en && isHobby(x)); years = y.filter((x) => x.title_en); roles = r.filter((x) => x.label_en);
+    work = w.filter((x) => x.title_en && !isHobby(x) && !/pip lab/i.test(x.title_en)).sort((a, b) => ((a.categories || []).join() === "uiux") - ((b.categories || []).join() === "uiux")); likes = w.filter((x) => x.title_en && isHobby(x)); years = y.filter((x) => x.title_en); roles = r.filter((x) => x.label_en);
     links = items.filter((x) => x.visible !== false && x.url).map((x) => x.url);
   } else {
     console.warn("[meta] Supabase keys not found, using the built-in defaults");
