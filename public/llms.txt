@@ -4,19 +4,28 @@
 
 ## Projects
 
-- Dobify: E-commerce laundry app, live on Google Play.
-- PikaGo: A delivery app.
+- Dobify: A laundry app that is live on Google Play. Customers pick clothes, choose a wash, book a pickup slot, pay online and get a PDF invoice, in English, Hindi or Odia.
+- PikaGo: The app for Dobify's delivery partners. It shows the day's pickups and drops with a live countdown, the items in each order, and the partner's papers and vehicle details.
 - [Voyage 360](https://voyage360.co): Voyage 360 is a bilingual travel website with a 3D scroll story, trip kits with online payment, live forex rates, an installable app and a full admin for the team to run bookings, offers and content.
-- Dobify Store: App for store staff to manage orders; customers can use it too.
+- Dobify Store: The counter app for Dobify stores. Staff add items, pick the wash, apply coupons, see the full bill and book pickup and delivery slots.
+- HisabBook: A ledger app for small shops, in progress. The cashbook, Google sign-in and business profile screens are built.
 - [leoworks](https://leoworks.in): LeoWorks is a creative digital agency website showcasing services in web development, app development, and digital solutions with a modern, professional design.
-- HisabBook: A Khatabook-style ledger app.
-- [Dobify](https://dobify.in): Dobify is an on-demand laundry and ironing app designed to make doorstep services simple and convenient through a seamless mobile experience.
-- Todo List: A simple task manager app.
-- Dobify Admin Dashboard: Admin dashboard to run the Dobify platform.
-- [edormy](https://edormy.in): Edormy is a student platform for connecting and collaborating with the right study partners, built with a modern and responsive experience.
-- edormy: Edormy is a student platform for connecting and collaborating with the right study partners, built with a modern and responsive experience.
-- ProjectEdu: A Google Classroom-style app for students and teachers.
-- [Personal Portfolio](https://stutitiwarii.github.io): A creative personal portfolio showcasing projects, brand campaigns, and YouTube video previews through an interactive, mobile-inspired experience.
+- Todo List: A small, quick task app. Add a task, pick a day and time, and the phone reminds you. Tap to tick it off.
+- [Dobify](https://dobify.in): The Dobify laundry app in a browser. Search for clothes, see the price of every wash, set the quantity, and open the full bill of any order.
+- Dobify Admin Dashboard: The control room for Dobify, in your pocket. The team filters orders, opens the full bill, accepts jobs in one tap and follows revenue from the app and the stores.
+- edormy: A study partner app. It matches students by what one is strong in and the other needs, then gives them challenges, posts and chat to keep going together.
+- [edormy](https://edormy.in): Edormy on the web. Students share notes, doubts and polls for their exam, and find study partners matched to them. It opens with a logo built from moving particles.
+- [Personal Portfolio](https://stutitiwarii.github.io): A personal portfolio for a storyteller. It has a cinematic opening, English and Hindi, light and dark looks, brand campaigns, and reels that play inside a phone.
+- ProjectEdu: Runs college projects from start to finish. Students form groups and ask for supervisors, and coordinators set the rules and see who is still without a team.
+- Zazzy: A soda shop concept that changes its whole mood with every flavor. Spin the cans in 3D, see what is inside, then build your own box of six.
+- Mareva: A fashion house concept. The model keeps walking while the world around them turns from smoke to salt, lacquer, silk and indigo.
+- Stack & Sear: A burger menu concept you cook with your thumb. Scroll, and each layer drops, sizzles and stacks until the order is ready.
+- Aurelo: A flight booking concept. The plane opens up in 3D, you walk through the cabins, pick an exact seat, and see the view before you book.
+- Tsukimi: A Japanese kitchen concept in six dishes. Every swipe turns the table and repaints the page, and one scroll cooks a bowl of ramen.
+- Halverne: A clothing shop concept that works like a runway. Each look walks up to you with every piece listed beside it, and the page never reloads.
+- Nosedive: A streetwear drop concept you fall into. Scrolling moves a film frame by frame, through the glass and into the wash, then lands in the shop.
+- Ruckus: A chip brand concept you can almost hear. Bags burst open on scroll, a press measures the crunch, and raw slices fry to gold.
+- Latewall: A night gallery concept for painters and collectors. Artworks deal themselves in like cards, fan out as you scroll, then fill the wall.
 
 ## Links
 

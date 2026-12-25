@@ -1388,7 +1388,7 @@ export default function Books() {
                       c={cur}
                       index={curIndex}
                       lang={lang}
-                      dark={dark}
+                      dark={roomDark}
                       wrap={wrap}
                       touch={touch}
                       label={t("click_to_enter")}
