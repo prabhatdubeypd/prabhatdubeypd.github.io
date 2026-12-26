@@ -72,7 +72,7 @@ export default function Pip() {
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Fact name="Tools" value={f && num(f.tools.length)} more={f && `in ${f.groups.length} groups`} />
-        <Fact name="Last update" value={f && when(f.built)} more={f && (live?.text || `Version ${f.commit}`)} />
+        <Fact name="Last update" value={f && when(f.built)} more={f && [f.version && `Version ${f.version}`, live?.text || (!f.version && `Version ${f.commit}`)].filter(Boolean).join(". ")} />
         <Fact name="Site answers in" value={data?.up?.ok ? `${(data.up.ms / 1000).toFixed(2)} s` : null} more="Measured from this device" />
         <Fact name="Your plan" value={f && `${done} of ${f.progress.length}`} more="parts are done" />
       </div>
