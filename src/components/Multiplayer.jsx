@@ -205,7 +205,7 @@ export function clearRoomLink() {
   try {
     const u = new URL(window.location.href);
     ["room", "g", "lv", "by"].forEach((k) => u.searchParams.delete(k));
-    window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+    window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
   } catch { /* ignore */ }
 }
 

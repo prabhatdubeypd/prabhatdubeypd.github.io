@@ -420,7 +420,7 @@ export default function BookReader({ c, index, list, lang, start, anim, fromZoom
       exit={{ opacity: fromZoom ? [1, 1] : 0, transition: { duration: fromZoom ? 0.45 : anim ? 0.5 : 0 } }}
       transition={{ duration: anim ? 0.5 : 0 }}
     >
-      <div ref={rootRef} className="relative h-full overflow-y-auto">
+      <div ref={rootRef} data-inner className="relative h-full overflow-y-auto">
         <section className="mx-auto max-w-6xl px-6 pb-8 pt-32">
           <h1
             className="font-serif text-5xl font-bold leading-none md:text-[8rem]"

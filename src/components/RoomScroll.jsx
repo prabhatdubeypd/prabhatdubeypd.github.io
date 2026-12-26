@@ -13,7 +13,7 @@ export function scrollToRoom() {
   const y = window.scrollY + r.top;
   const top = r.height >= avail ? y - NAV : y - NAV - (avail - r.height) / 2;
   window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  try { history.replaceState(null, "", "#projects"); } catch { /* ignore */ }
+  try { history.replaceState(history.state, "", "#projects"); } catch { /* ignore */ }
 }
 
 // every plain "#projects" link (See my work, Scroll to explore ...) stops at the room

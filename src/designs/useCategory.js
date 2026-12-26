@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBack } from "../lib/back";
 
 /** Opens and closes a category. Speaks the same events as the Classic library of books. */
 export default function useCategory() {
@@ -10,6 +11,7 @@ export default function useCategory() {
     window.addEventListener("hashchange", leave);
     return () => { window.removeEventListener("open-book", open); window.removeEventListener("hashchange", leave); };
   }, []);
+  useBack(id != null, () => setId(null));
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("book-active", { detail: id }));
     if (id == null) return undefined;

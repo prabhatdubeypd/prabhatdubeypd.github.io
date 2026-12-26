@@ -28,7 +28,7 @@ export default function Stage({ fan, cascade, tools, onOpen }) {
   const shift = useRef(0);
   const pick = useRef(null);
   const [g, setG] = useState(null);
-  const [on, setOn] = useState(false);
+  const [said, setSaid] = useState(false); // the words do not wait for the photos
   const [role, setRole] = useState(0);
   useEffect(() => { pick.current = (i, set) => onOpen((set ? cascade : fan)[i]); });
 
@@ -54,13 +54,14 @@ export default function Stage({ fan, cascade, tools, onOpen }) {
   useEffect(() => {
     let off = false;
     const all = Promise.all([...photos.split("\n").filter(Boolean).map(ready), document.fonts?.ready]);
-    Promise.race([all, new Promise((r) => setTimeout(r, 1800))]).then(() => {
+    Promise.race([all, new Promise((r) => setTimeout(r, 900))]).then(() => {
       if (off) return;
       start.current ??= performance.now();
-      setOn(true);
     });
     return () => { off = true; };
   }, [photos]);
+
+  useEffect(() => { const id = requestAnimationFrame(() => setSaid(true)); return () => cancelAnimationFrame(id); }, []);
 
   const any = fan.length > 0;
   useEffect(() => (any ? runDeck(els.current, { geo, start, shift, still, onPick: (i, set) => pick.current(i, set) }) : undefined), [any, still]);
@@ -121,14 +122,14 @@ export default function Stage({ fan, cascade, tools, onOpen }) {
         </div>
 
         {/* the words ride the page while the cards stay */}
-        <div ref={hold("hero")} data-on={on ? "1" : "0"} className="ah-hero">
-          <h1 className="ah-h1"><Lines lines={[copy.hero_1, copy.hero_2]} d0={0.2} step={0.12} /></h1>
+        <div ref={hold("hero")} data-on={said ? "1" : "0"} className="ah-hero">
+          <h1 className="ah-h1"><Lines lines={[copy.hero_1, copy.hero_2]} d0={0} step={0.08} /></h1>
           <div ref={spacer} className="ah-gap" />
-          <p className="ah-rv ah-hello" style={delay(1.3)}>
+          <p className="ah-rv ah-hello" style={delay(0.35)}>
             {t("hello")} {tx(profile.name, lang)}{now && <>, <span key={now.id} className="ah-role">{tx(now.label, lang)}</span></>}
           </p>
-          <p className="ah-rv ah-lede" style={delay(1.45)}>{copy.lede}</p>
-          <div className="ah-row ah-rv" style={delay(1.65)}>
+          <p className="ah-rv ah-lede" style={delay(0.4)}>{copy.lede}</p>
+          <div className="ah-row ah-rv" style={delay(0.55)}>
             <a className="ah-pill ah-when" href="#projects">{t("see_work")}</a>
             <button type="button" className="ah-pill is-ghost ah-when" onClick={fire("open-hire")}>{t("hire")}</button>
           </div>

@@ -99,7 +99,11 @@ function checkText(saved, add) {
 const SPEED = [["lcp", "The main content takes", 2500, 4000, (v) => `${(v / 1000).toFixed(1)} s`], ["inp", "A tap is answered after", 200, 500, (v) => `${v} ms`], ["cls", "The page jumps while loading, by", 0.1, 0.25, (v) => v.toFixed(2)]];
 function checkSpeed(visits, add) {
   const week = Date.now() - 7 * DAY;
-  for (const [design, list] of Object.entries(visits.reduce((m, v) => { (m[v.design || "classic"] ||= []).push(v); return m; }, {}))) {
+  const groups = visits.reduce((m, v) => { (m[v.design || "classic"] ||= []).push(v); return m; }, {});
+  // for people who came through the front door the first screen was the door, whichever design they chose after it
+  const door = visits.filter((v) => v.vitals?.door != null).map((v) => ({ ...v, vitals: { lcp: v.vitals.door } }));
+  if (door.length) groups.door = door;
+  for (const [design, list] of Object.entries(groups)) {
     for (const [k, text, fair, poor, say] of SPEED) {
       const of = (rows) => rows.map((v) => v.vitals?.[k]).filter((x) => x != null);
       const now = of(list.filter((v) => new Date(v.started_at) >= week));
@@ -109,7 +113,7 @@ function checkSpeed(visits, add) {
       const was = before.length >= 4 ? p75(before) : null;
       const slower = was != null && v > was * 1.3 && v > fair * 0.6;
       if (v > fair || slower) add({
-        level: v > poor ? "bad" : "warn", group: "Speed", title: designById(design).name,
+        level: v > poor ? "bad" : "warn", group: "Speed", title: design === "door" ? "Front door" : designById(design).name,
         detail: `${text} ${say(v)} for one in four visitors. ${slower ? `The week before it was ${say(was)}.` : `Good is under ${say(fair)}.`}`, target: { page: "analytics" },
       });
     }

@@ -7,7 +7,7 @@ export default function NightLoader() {
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (loading) return undefined;
-    const id = setTimeout(() => setLate(true), 1500); // the text is ready: never hold the page for a slow picture
+    const id = setTimeout(() => setLate(true), 500); // the text is ready: never hold the page for a slow picture
     return () => clearTimeout(id);
   }, [loading]);
   const done = !loading && (progress >= 100 || late || features?.preloader === false);

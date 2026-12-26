@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useBack } from "../lib/back";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
 import { useData } from "../context/DataContext";
@@ -1323,6 +1324,8 @@ export default function Books() {
     if (rect && anim) setPhase("zoomOut");
     else closeNow();
   };
+
+  useBack(phase !== "idle" && phase !== "zoomOut", back);
 
   // navbar / footer links open a book directly
   useEffect(() => {

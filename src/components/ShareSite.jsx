@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useBack } from "../lib/back";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
@@ -70,7 +71,7 @@ const cleanUrl = () => {
   try {
     const u = new URL(window.location.href);
     u.searchParams.delete(PARAM);
-    window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+    window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
   } catch { /* ignore */ }
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -335,6 +336,7 @@ export default function ShareSite() {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useBack(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return undefined;
     const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };

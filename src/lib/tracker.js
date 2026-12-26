@@ -2,6 +2,7 @@
    Every visit: device, browser, source, sections read, time and scroll depth. No cookies, IP or typed text.
    Only after "Accept": a returning-visitor id, click positions (heatmaps) and session recordings. */
 import { getConsent } from "./analytics";
+import { again } from "./place";
 import { isPreview } from "./preview";
 import { loadSiteSettings } from "./siteExtras";
 
@@ -165,14 +166,22 @@ function watchVitals() {
   const see = (type, fn) => {
     try { new PerformanceObserver((l) => { l.getEntries().forEach(fn); S.dirty = true; }).observe({ type, buffered: true, durationThreshold: 40 }); } catch { /* not supported */ }
   };
-  see("largest-contentful-paint", (e) => { S.vitals.lcp = Math.round(e.startTime); });
+  // a page that opened in a tab nobody looked at, or that was opened again halfway down, says nothing about its speed
+  const since = performance.getEntriesByType("visibility-state");
+  const unseen = document.hidden || since.some((e) => e.name === "hidden");
+  if (!unseen && !again) see("largest-contentful-paint", (e) => { if (e.startTime < calm) S.vitals[throughDoor ? "door" : "lcp"] = Math.round(e.startTime); });
   see("layout-shift", (e) => { if (!e.hadRecentInput) S.vitals.cls = Math.round(((S.vitals.cls || 0) + e.value) * 1000) / 1000; });
   see("event", (e) => { if (e.interactionId) S.vitals.inp = Math.max(S.vitals.inp || 0, Math.round(e.duration)); });
 }
 
+let throughDoor = false; // the first thing on the screen was the front door, not the design
+let calm = Infinity; // when the visitor first touched, scrolled or left: what is painted later is not the loading of the page
+["pointerdown", "keydown", "wheel", "touchmove", "scroll", "visibilitychange"].forEach((n) => window.addEventListener(n, (e) => { calm = Math.min(calm, e.timeStamp); }, { capture: true, passive: true }));
+
 let started = false;
 /** Somebody left at the front door without opening a design: still a visit, counted as "door". Returns how to stop waiting for it. */
 export function watchDoor() {
+  throughDoor = true;
   const gone = () => {
     if (started || blocked()) return;
     loadSiteSettings().then(({ tracking }) => {

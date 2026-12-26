@@ -6,7 +6,10 @@ async function savingFetch(input, init) {
   const reads = !init?.method || init.method === "GET";
   // asked before the request: the helper may take over while it runs, and then nobody would save this one
   const mine = reads && import.meta.env.PROD && "caches" in window && !navigator.serviceWorker?.controller;
-  const res = await fetch(input, init);
+  // the page asks for its content before the code is here (index.html); each answer is used once
+  const early = reads && window.__early?.[String(input)];
+  if (early) delete window.__early[String(input)];
+  const res = (await early) || (await fetch(input, init));
   if (mine && res.ok) {
     const copy = res.clone();
     caches.open("data-v4").then((c) => c.put(String(input), copy)).catch(() => {});

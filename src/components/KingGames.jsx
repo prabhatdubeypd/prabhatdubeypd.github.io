@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useBack } from "../lib/back";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useAnimation } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
@@ -1715,6 +1716,7 @@ export default function KingGames() {
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => { clearTimeout(winTimer.current); setOpen(false); };
+  useBack(open, close);
   const openCard = () => {
     clearTimeout(winTimer.current);
     setOpen(false);

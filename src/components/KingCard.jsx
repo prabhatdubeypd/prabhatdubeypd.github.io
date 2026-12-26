@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useBack } from "../lib/back";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
@@ -1121,6 +1122,7 @@ export default function KingCard() {
     py.set(0.5);
   };
 
+  useBack(open, close);
   useEffect(() => {
     if (!open) return;
     const k = (e) => { if (e.key === "Escape") close(); };

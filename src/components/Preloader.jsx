@@ -47,7 +47,7 @@ export default function Preloader() {
     const id = setInterval(() => {
       setN((v) => {
         if (v >= progress) return v;
-        return Math.min(progress, v + Math.max(1, Math.ceil((progress - v) / 8)));
+        return Math.min(progress, v + Math.max(1, Math.ceil((progress - v) / 4)));
       });
     }, 24);
     return () => clearInterval(id);
@@ -56,8 +56,8 @@ export default function Preloader() {
   // 100 reached: pills split left / right, then the screen lifts away
   useEffect(() => {
     if (n < 100) return;
-    const a = setTimeout(() => setLeaving(true), 250);
-    const b = setTimeout(() => setShow(false), 700);
+    const a = setTimeout(() => setLeaving(true), 80);
+    const b = setTimeout(() => setShow(false), 480);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [n]);
 

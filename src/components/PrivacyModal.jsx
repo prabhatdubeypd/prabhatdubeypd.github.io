@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBack } from "../lib/back";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
@@ -47,6 +48,7 @@ export default function PrivacyModal() {
     });
   }, [open, doc]);
 
+  useBack(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const k = (e) => e.key === "Escape" && setOpen(false);

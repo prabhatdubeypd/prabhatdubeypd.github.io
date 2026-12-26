@@ -1,6 +1,7 @@
 import Books from "../components/Books";
 import Footer from "../components/Footer";
 import Hero from "../components/Hero";
+import InTurns from "../components/InTurns";
 import Navbar from "../components/Navbar";
 import Snippets from "../components/Snippets";
 import Story from "../components/Story";
@@ -12,10 +13,9 @@ export default function Classic() {
       <Navbar />
       <main className="mx-auto max-w-6xl px-6 pt-28">
         <Hero />
-        <Books /> <Snippets />
-        <Story />
+        <InTurns><Books /><Snippets /><Story /></InTurns>
       </main>
-      <Footer />
+      <InTurns><Footer /></InTurns>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import GamesLoader from "../../components/GamesLoader";
+import InTurns from "../../components/InTurns";
 import KingCard from "../../components/KingCard";
 import Snippets from "../../components/Snippets";
 import { useData } from "../../context/DataContext";
@@ -36,11 +37,12 @@ export default function AfterHours() {
 
   return (
     <div className="ah">
-      <Satin dark={theme === "dark"} />
+      <InTurns><Satin dark={theme === "dark"} /></InTurns>
       <div className="ah-grain" />
       <Nav />
       <main className="ah-main">
         <Stage fan={fan} cascade={cascade} tools={tools} onOpen={open} />
+        <InTurns>
         {shows.length > 0 && <Shows shows={shows} onOpen={open} />}
         <Live live={live} />
         <Vision kinds={kinds} photos={photos.length ? photos : works} onOpen={open} onCategory={pick} />
@@ -51,10 +53,9 @@ export default function AfterHours() {
         <Offer kinds={kinds} />
         <Poster words={kinds.map((c) => tx(c.name, lang))} photos={photos} />
         <div className="ah-snippets"><Snippets /></div>
+        </InTurns>
       </main>
-      <Contact />
-      <KingCard />
-      <GamesLoader />
+      <InTurns><Contact /><KingCard /><GamesLoader /></InTurns>
       <AnimatePresence>
         {categories.some((c) => c.id === openId) && <Room key="room" id={openId} start={start} onPick={pick} onClose={close} />}
       </AnimatePresence>

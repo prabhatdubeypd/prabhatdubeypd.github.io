@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useBack } from "../lib/back";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSettings } from "../context/SettingsContext";
 import { useData } from "../context/DataContext";
@@ -99,6 +100,7 @@ export default function ChatBot() {
     return () => { window.removeEventListener("open-bot", o); window.removeEventListener("book-active", b); };
   }, []);
 
+  useBack(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return undefined;
     const k = (e) => e.key === "Escape" && setOpen(false);

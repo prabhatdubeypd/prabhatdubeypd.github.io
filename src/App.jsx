@@ -4,6 +4,8 @@ import CodeGuard from "./components/CodeGuard";
 import ConsentBanner from "./components/ConsentBanner";
 import HireModal from "./components/HireModal";
 import HireNudge from "./components/HireNudge";
+import InTurns from "./components/InTurns";
+import KeepPlace from "./components/KeepPlace";
 import LinkBio, { LinkAction, LinkGate, readRoute } from "./components/LinkBio";
 import MetaSync from "./components/MetaSync";
 import Preloader from "./components/Preloader";
@@ -26,6 +28,7 @@ import "./designs/standby/shared.css";
 import "./designs/halide/shared.css";
 import useDesign from "./designs/useDesign";
 import { useBackSoon } from "./lib/backSoon";
+import { again } from "./lib/place";
 import { connectPreview, isPreview } from "./lib/preview";
 import { logEvent } from "./lib/siteExtras";
 import { startTracking, watchDoor } from "./lib/tracker";
@@ -51,9 +54,10 @@ export default function App() {
   const [route, setRoute] = useState(() => { const r = readRoute(); return isPreview && r?.slug !== "links" ? null : r; }); // short links like /hire, and the /links page
   const { id: design, today, hide, atDoor, hasDoor, open, leave, setLook } = useDesign(!!route); // which full design to show (null until known)
   const [door, setDoor] = useState(null); // while walking in: "open", then "leaving". The door stays until the design stands behind it
-  const [greeted, setGreeted] = useState(false); // came through the door: no loading screen after it
+  const [greeted, setGreeted] = useState(again); // came through the door, or was here already: no loading screen
   const timers = useRef([]);
   useFonts(design);
+  useEffect(() => { if (design && !atDoor) designById(design).load?.().catch(() => {}); }, [design, atDoor]); // its code and the content travel at the same time
   useNativeTheme(design && designById(design).theme);
   const soon = useBackSoon(); // is the "Back soon" page on? (null until known)
   const [epoch, setEpoch] = useState(0); // goes up when the admin preview needs the page rebuilt
@@ -96,17 +100,21 @@ export default function App() {
       {!isPreview && !greeted && <Loader />}
       {!loading && soon && (
         <div key={epoch}>
-          {/* shared by every design */}
-          <MetaSync /><LinkAction />
+          <MetaSync /><LinkAction /><RoomScroll />
           {!isPreview && <CodeGuard />}
-          <HireModal /><ShareSite />
-          <PrivacyModal />
-          {!isPreview && <><HireNudge /><ConsentBanner /></>}
-          <ChatBot />
-          <RoomScroll />
-          <SiteExtras />
           {hasDoor && !isPreview && <BackToDoor onClick={leave} />}
-          <Suspense fallback={null}><View key={design} /><Ready key={`ready-${design}`} onReady={arrived} /></Suspense>
+          <HireModal />
+          <Suspense fallback={null}>
+            <View key={design} /><Ready key={`ready-${design}`} onReady={arrived} />
+            {!isPreview && <KeepPlace />}
+            {/* shared by every design, and only after its first screen */}
+            <InTurns>
+              <SiteExtras />
+              {!isPreview && <ConsentBanner />}
+              <ChatBot /><ShareSite /><PrivacyModal />
+              {!isPreview && <HireNudge />}
+            </InTurns>
+          </Suspense>
         </div>
       )}
       {soon === "owner" && (
