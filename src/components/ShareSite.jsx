@@ -129,7 +129,11 @@ const GRAIN_LOOK = {
   soft: true, spot: true, ink: "#03060a", paper: "#f6f8f7", badge: ["#3ee5a2", "#3ee5a2", "#3ee5a2"], serif: 'Geist, "Anek Devanagari", Arial, sans-serif', weight: 400,
   sky: ["#0a2b2a", "#061024", "#1d1766"], small: "#3ee5a2", name: "#f4f8f6", text: "#f4f8f6", title: ["#f4f8f6", "#f4f8f6", "#f4f8f6", "#f4f8f6"],
 };
-const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK, mainline: LINE_LOOK, standby: QUEUE_LOOK, halide: GRAIN_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
+const CREW_LOOK = {
+  soft: true, spot: true, ink: "#0b0b14", paper: "#f6f4f0", badge: ["#ff4b1f", "#ff4b1f", "#ff4b1f"], serif: 'Anton, "Anek Devanagari", Impact, sans-serif', weight: 400,
+  sky: ["#06060f", "#0c0c19", "#3a0f0a"], small: "#ff7a50", name: "#f6f4f0", text: "#f6f4f0", title: ["#f6f4f0", "#f6f4f0", "#f6f4f0", "#f6f4f0"],
+};
+const look = () => ({ softlaunch: SOFT_LOOK, afterhours: NIGHT_LOOK, mainline: LINE_LOOK, standby: QUEUE_LOOK, halide: GRAIN_LOOK, crew: CREW_LOOK })[document.documentElement.dataset.design] || GOLD_LOOK;
 
 // a rounded, scannable QR: dark modules on cream, a badge in the middle (error correction H)
 function paintQr(ctx, px, QR, text) {

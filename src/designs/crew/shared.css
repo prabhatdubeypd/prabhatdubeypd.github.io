@@ -1,0 +1,124 @@
+/* Full Crew: near-black blue and hot orange. Always dark. Loaded with the site, because the windows and pages below
+   also open outside the Full Crew page. */
+html[data-design="crew"], html.dark[data-design="crew"] {
+  --cw-floor: #06060f; --cw-paper: #101020; --cw-solid: #12121f; --cw-ink: #f6f4f0; --cw-soft: #a2a2b8; --cw-line: rgba(255, 255, 255, 0.14); --cw-tint: rgba(255, 255, 255, 0.08); --cw-blue: #ff7a50; --cw-focus: #2f8bff;
+  --cw-font: "Geist", "Anek Devanagari", system-ui, sans-serif; --cw-mono: "Geist Mono", "Anek Devanagari", ui-monospace, monospace; --cw-big: "Anton", "Anek Devanagari", Impact, sans-serif; --cw-hand: "Permanent Marker", "Anek Devanagari", cursive; --cw-w: 400;
+  --c-bg: var(--cw-floor) !important; --c-text: var(--cw-ink) !important; --c-surface: var(--cw-solid) !important; --c-line: var(--cw-line) !important;
+  --c-nav: var(--cw-paper) !important; --c-btn: #ff4b1f !important; --c-btn-ink: #14060a !important; --c-accent: var(--cw-blue) !important;
+  --kg-page: var(--cw-floor); --kg-bar: transparent;
+  scrollbar-gutter: auto; background: var(--cw-floor); color-scheme: dark; scrollbar-color: #3a3a52 var(--cw-floor);
+}
+html[data-design="crew"]:lang(hi) { --cw-big: "Anek Devanagari", "Anton", sans-serif; --cw-hand: "Anek Devanagari", sans-serif; --cw-w: 800; }
+
+html[data-design="crew"] {
+  & [data-skin] {
+    --kg-gold: linear-gradient(#ff4b1f, #ff4b1f); --kg-gold-ink: #14060a; --kg-fg: var(--cw-ink); --kg-hi: var(--cw-ink); --kg-g: 246 244 240;
+    font-family: var(--cw-font);
+    & .font-serif { font-family: inherit; font-weight: 600; letter-spacing: -0.015em; }
+    & .font-mono { font-family: inherit; }
+    & .uppercase { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+    & :focus-visible { outline: 3px solid var(--cw-focus); outline-offset: 2px; }
+  }
+  &.dark [data-skin] { --kg-g: 246 244 240; }
+  &:lang(hi) [data-skin] .font-serif { letter-spacing: 0; }
+
+  /* windows: hire form, share, privacy. Each is headed by a dark strip lit by the two lights */
+  & [data-skin="window"] {
+    & > .fixed { backdrop-filter: none; background: rgba(5, 14, 22, 0.76); }
+    & > .relative { padding: 22px; border: 0; border-radius: 18px; background: var(--cw-solid); box-shadow: 0 0 0 1px var(--cw-line); }
+    & [data-head] { margin: -10px -10px 22px; padding: 24px 66px 20px 24px; border-radius: 14px; background: #06060f; color: #f4f8f6; --c-text: #f4f8f6; --c-line: rgba(255, 255, 255, 0.3); --c-btn: #ff4b1f; --c-btn-ink: #14060a; }
+    & [data-head] p { color: #d5dedb; }
+    & [data-head] h3 { max-width: 13em; font-family: var(--cw-big); font-weight: var(--cw-w); text-transform: uppercase; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.12; text-wrap: balance; }
+    & [data-head] p { opacity: 1; font-size: 16px; }
+    & button[class*="absolute right-4"] { width: 40px; height: 40px; border: 0; border-radius: 50%; z-index: 1; background: #ff4b1f; color: #14060a; }
+    & h4 { font-size: 17px; font-weight: 500; }
+    & label { opacity: 0.95; }
+    & input:not([aria-hidden]), & textarea { border: 0; border-radius: 9px; font-size: 16px; background: var(--cw-tint); box-shadow: inset 0 0 0 2px transparent; }
+    & input:focus, & textarea:focus { box-shadow: inset 0 0 0 3px var(--cw-focus); outline: none; }
+    & button[class*="px-3.5"], & button[class*="px-3 "], & button[class*="px-4"] { min-height: 42px; font-size: 15px; border-radius: 6px; }
+    & [type="submit"] { box-shadow: none; border-radius: 6px; font-weight: 500; font-size: 17px; min-height: 56px; background: #ff4b1f; color: #14060a; }
+    & [data-emoji] { display: none; }
+  }
+  & [data-share-modal] > .relative { max-width: 30rem; }
+
+  /* the bars that slide in */
+  & [data-skin="note"] {
+    --c-bg: #12121f; --c-text: #f6f4f0; --c-btn: #ff4b1f; --c-btn-ink: #14060a; --c-accent: #ff7a50;
+    & p { opacity: 1; }
+    & button[class*="px-"] { min-height: 40px; font-size: 15px; font-weight: 500; border-radius: 6px; }
+  }
+  & [data-skin="note"][role="dialog"], & [data-skin="note"]:not([role="dialog"]) > div { border: 0; border-left: 4px solid #ff4b1f; border-radius: 14px; box-shadow: 0 0 0 1px var(--cw-line), 0 14px 40px rgba(0, 0, 0, 0.6); backdrop-filter: none; background: #12121f; color: #f6f4f0; }
+
+  /* the chat */
+  & [data-skin="fab"] {
+    --kg-panel: #ffffff; --kg-fg: #14060a; --kg-g: 246 244 240;
+    & button { background: #ff4b1f !important; color: #14060a !important; box-shadow: 0 8px 22px rgba(3, 6, 10, 0.28) !important; }
+    & .animate-ping { display: none; }
+  }
+  & [data-skin="chat"] {
+    --kg-panel: var(--cw-solid); --kg-pill: var(--cw-tint); --kg-bubble: color-mix(in srgb, var(--cw-ink) 9%, var(--cw-solid));
+    box-shadow: 0 0 0 1px var(--cw-line), 0 24px 60px rgba(5, 14, 22, 0.35) !important;
+    & [data-head] { background: #06060f; color: #ff4b1f; border: 0 !important; --kg-gold: linear-gradient(#ff4b1f, #ff4b1f); --kg-gold-ink: #14060a; --kg-g: 246 244 240; --kg-fg: #ff4b1f; --kg-hi: #ff4b1f; }
+    & [data-head] .h-9 { border-radius: 50%; background: #ff4b1f !important; color: #14060a !important; }
+    & [data-head] .uppercase { font-size: 13px; opacity: 1; }
+    & [data-head] .bg-green-400 { background: #6fe39f; box-shadow: none !important; }
+    & [data-head] ~ div .rounded-2xl, & [data-head] ~ div .rounded-full { box-shadow: none !important; }
+    & [data-head] ~ div button { background: var(--cw-ink) !important; color: var(--cw-paper) !important; border-radius: 6px; font-size: 15px; min-height: 40px; }
+    & .rounded-2xl { font-size: 16px; }
+    & form p { font-size: 13px; opacity: 0.9; }
+    & form input { font-size: 16px; }
+    & form input:focus-visible { outline: none; }
+  }
+}
+/* it stands above the bar with the switches */
+@media (min-width: 1000px) { html[data-design="crew"] [aria-label="Cookie consent"] { bottom: 66px !important; left: auto; right: 84px; margin: 0; width: min(440px, 40vw); } }
+
+/* snippets: a dark print in a lit frame */
+html[data-design="crew"] .cw-snippets {
+  overflow: hidden;
+  --kg-gold: linear-gradient(#ff4b1f, #ff4b1f); --kg-gold-ink: #14060a; --kg-g: 246 244 240; --kg-hi: #ff4b1f; --kg-fg: #eef1f6; --kg-panel: #0c0c19; --kg-tray: #12121f; --kg-code: #0c0c19;
+  & [data-head] > p:first-child, & [data-tray] > [aria-hidden], & .group > [aria-hidden] { display: none; }
+  & h2 { font-family: var(--cw-big); font-weight: var(--cw-w); text-transform: uppercase; font-size: clamp(3rem, 5.8vw, 6rem); line-height: 1.06; letter-spacing: -0.01em; margin-bottom: 12px; }
+  & [data-head] p { font-size: 16px; }
+  & h3 { font-family: var(--cw-font); font-weight: 500; font-size: clamp(18px, 1.5vw, 23px); letter-spacing: 0; }
+  & [data-filters] button { min-height: 44px; border-radius: 9px; font: 600 15px var(--cw-font); letter-spacing: 0; box-shadow: none !important; }
+  & [data-filters] button:not([style*="kg-gold"]) { background: var(--cw-tint) !important; color: var(--cw-ink) !important; }
+  & [data-tray] { max-width: 64rem; padding: clamp(10px, 1.6vw, 22px); border-radius: 24px; box-shadow: none !important; color: #fff; }
+  & [data-tray] .max-w-2xl { max-width: none; }
+  & .group { box-shadow: none !important; border-radius: 11px; }
+  & .group header .font-mono { font-size: 13px; letter-spacing: 0; font-family: var(--cw-font); }
+  & .group button { font-size: 14px; min-height: 38px; border-radius: 8px; }
+  & .group > div { background: #0c0c19 !important; box-shadow: none !important; }
+  & pre { font-size: 14px; }
+  & .group > p { font-size: 15px; opacity: 0.95; padding: 4px 20px 16px !important; }
+  & [data-tray] > .border-t { border: 0; --kg-pill: #06060f; --kg-gold: linear-gradient(#ff4b1f, #ff4b1f); --kg-gold-ink: #14060a; }
+  & [data-tray] > .border-t button { min-height: 42px; border-radius: 9px; font-size: 14px; box-shadow: none !important; }
+  & [data-tray] > .border-t div button { min-width: 36px; font-weight: 500; }
+  & [data-tray] > .border-t div button:not([style*="kg-gold"]) { color: #fff !important; }
+  & [data-tray] > .mt-2 { --kg-hi: #fff; }
+  & [data-tray] > .mt-2 span { opacity: 1; font-size: 13px; letter-spacing: 0; text-transform: none; box-shadow: none !important; }
+}
+html[data-design="crew"]:lang(hi) .cw-snippets h2 { letter-spacing: 0; line-height: 1.2; }
+
+/* the links page: the photo on a lit plate, the name in light letters */
+html[data-design="crew"] [data-skin="links"] {
+  --kg-panel: var(--cw-solid); --kg-pill: transparent; --kg-gold: linear-gradient(#ff4b1f, #ff4b1f); --kg-gold-ink: #14060a;
+  & .lb-dust, & .lb-sheen { display: none; }
+  & [data-photo] { width: 176px; height: 176px; }
+  & [data-photo] .lb-spin { inset: 0; border-radius: 14px; background: #14060a !important; filter: none !important; animation: none; }
+  & [data-photo] > div + div { inset: 0; border-radius: 14px; background: radial-gradient(70% 70% at 50% 80%, #b3200a, #1c0709) !important; box-shadow: 0 0 0 6px var(--cw-floor), 0 0 0 7px var(--cw-line) !important; }
+  & [data-photo] img { padding: 0 !important; border-radius: 14px; }
+  & h1 { margin-top: 26px; background: none !important; color: var(--cw-ink) !important; -webkit-text-fill-color: var(--cw-ink); font-size: clamp(2.1rem, 10vw, 3.2rem); font-weight: 400 !important; line-height: 0.96; letter-spacing: -0.04em; }
+  & h1 + p { font-size: 17px; opacity: 1 !important; }
+  & [data-row] { min-height: 74px; border-radius: 10px; box-shadow: 0 0 0 1px var(--cw-line) !important; }
+  & [data-row] b { font-size: 19px; font-weight: 500; }
+  & [data-row] b + span { font-size: 15px; opacity: 0.95; }
+  & [data-row="main"] { --kg-hi: #14060a; box-shadow: none !important; }
+  & [data-row="main"] > .grid { background: #14060a !important; color: #ff4b1f !important; }
+  & [data-row="link"] > .grid { background: #ff4b1f !important; color: #fff !important; box-shadow: none !important; }
+  & button.h-11 { box-shadow: none !important; }
+  & main > p:last-child { font-size: 14px; opacity: 0.95; }
+}
+html[data-design="crew"]:lang(hi) [data-skin="links"] h1 { line-height: 1.3; }
+/* words stand right beside the chat button here: the button stays, its bubble goes */
+html[data-design="crew"] [data-skin="fab"] .absolute.whitespace-nowrap { display: none; }

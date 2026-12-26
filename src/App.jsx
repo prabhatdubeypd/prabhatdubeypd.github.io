@@ -26,6 +26,7 @@ import "./designs/afterhours/shared.css";
 import "./designs/mainline/shared.css";
 import "./designs/standby/shared.css";
 import "./designs/halide/shared.css";
+import "./designs/crew/shared.css";
 import useDesign from "./designs/useDesign";
 import { useBackSoon } from "./lib/backSoon";
 import { again } from "./lib/place";

@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import CrewLoader from "./CrewLoader";
 import GrainLoader from "./GrainLoader";
 import InkLoader from "./InkLoader";
 import LineLoader from "./LineLoader";
@@ -64,6 +65,15 @@ export const DESIGNS = [
     swatch: ["#03060a", "#3ee5a2", "#5b49ff"],
     load: () => import("./halide/Halide.jsx"),
     Loader: GrainLoader,
+  },
+  {
+    id: "crew",
+    name: "Full Crew",
+    note: "Twelve cursors build the page in front of you",
+    swatch: ["#06060f", "#ff4b1f", "#2f8bff"],
+    theme: "dark",
+    load: () => import("./crew/Crew.jsx"),
+    Loader: CrewLoader,
   },
 ].map((d) => (d.load ? { ...d, View: lazy(d.load) } : d));
 

@@ -297,6 +297,29 @@ function film() {
   return { group, com: 100, length: 164, half: 92, twist: 0.9, rope: { color: "#03060a", radius: 1.8 } };
 }
 
+/* Full Crew: a cursor with its name tag */
+function cursor() {
+  const group = new THREE.Group();
+  const pts = [[-34, -26], [66, -86], [22, -96], [2, -140]];
+  const shape = (k) => { const s = new THREE.Shape(), [cx, cy] = [14, -87]; pts.forEach(([x, y], i) => s[i ? "lineTo" : "moveTo"](cx + (x - cx) * k, cy + (y - cy) * k)); s.closePath(); return s; };
+  const slab = (k, d) => new THREE.ExtrudeGeometry(shape(k), { depth: d, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 5 });
+  group.add(part(slab(1.1, 12), shiny("#ffffff", 0.35), 0, 0, -9), part(slab(0.94, 18), shiny("#2f8bff", 0.3), 0, 0, -9));
+  const y = -166;
+  group.add(part(box(138, 44, 16, 8), shiny("#ffd43b", 0.35), 26, y, 0));
+  for (const side of [1, -1]) {
+    const face = sheet(130, 36, 5, (g, w, h) => {
+      fill(g, "#0b0b14", 6, 7, 28, 22, 7);
+      fill(g, "#ffd43b", 13, 15, 5, 6, 3); fill(g, "#ffd43b", 22, 15, 5, 6, 3);
+      text(g, "Hire me", 42, h / 2 + 1, '700 20px "Geist Mono", Consolas, monospace', "#0b0b14", "left");
+    }, { transparent: true, roughness: 0.45 });
+    face.position.set(26, y, side * 8.4);
+    face.rotation.y = side > 0 ? 0 : Math.PI;
+    group.add(face);
+  }
+  group.add(part(ring(6, 1.8), std(GOLD, 0.3, 1), 0, -5, 0), wire([0, -10, 0], [-20, -34, 0], 1.6, std("#14060a", 0.8)));
+  return { group, com: 104, length: 190, half: 95, twist: 0.5, rope: { color: "#14060a", radius: 1.9 } };
+}
+
 /* Back soon: the sign from a shop door. Its little clock shows when the site opens */
 function sign() {
   const group = new THREE.Group();
@@ -336,4 +359,4 @@ function sign() {
   } };
 }
 
-export const MAKE = { book, wisteria, phone, picture, clock, bag, film, sign };
+export const MAKE = { book, wisteria, phone, picture, clock, bag, film, cursor, sign };
