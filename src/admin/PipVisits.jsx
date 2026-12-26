@@ -13,6 +13,17 @@ function Tally({ name, value, was, now }) {
   return <Panel><div className="nc-label">{name}</div><div className="mt-1 text-[26px] font-semibold tracking-tight">{value}</div><div style={{ color: "var(--soft)" }}>{up == null ? "Nothing before to compare" : up === 0 ? "Same as before" : `${Math.abs(up)}% ${up > 0 ? "more" : "less"} than before`}</div></Panel>;
 }
 
+/** “Was this useful?” under every tool: only counts, nothing about who answered. The tools with the most “no” come first. */
+function Useful({ days, name }) {
+  const [rows, setRows] = useState(null), [error, setError] = useState("");
+  useEffect(() => { let on = true; const from = new Date(Date.now() - Number(days) * DAY).toISOString().slice(0, 10); readAll(() => db.from("tool_answers").select("day,tool,yes,no").gte("day", from).order("day").order("tool")).then((r) => { if (on) { setRows(r); setError(""); } }, (e) => on && setError(e.message)); return () => { on = false; }; }, [days]);
+  const sums = {}; for (const r of rows || []) { const s = (sums[r.tool] ||= { yes: 0, no: 0 }); s.yes += r.yes; s.no += r.no; }
+  const list = Object.entries(sums).sort((a, b) => b[1].no - a[1].no || b[1].yes - a[1].yes);
+  return <Panel title="Was this useful?">
+    {error ? <p role="alert" style={{ color: "var(--amber)" }}>Could not read the answers: {error}</p> : !rows ? <p className="nc-label">Reading answers…</p> : !list.length ? <Empty>No answers in this period.</Empty> : list.map(([id, s]) => <div key={id} className="flex flex-wrap items-baseline gap-x-3 border-b px-2 py-2.5" style={{ borderColor: "var(--line)" }}><b>{name(`/t/${id}`)}</b><span className="ml-auto">{num(s.yes)} yes, {num(s.no)} no</span><span style={{ color: "var(--soft)" }}>{pct(s.yes, s.yes + s.no)} liked it</span></div>)}
+  </Panel>;
+}
+
 /** Visits to Pip Lab, from people who said yes to being counted. */
 export default function PipVisits({ tools }) {
   const [days, setDays] = useState("7"), [rows, setRows] = useState(null), [events, setEvents] = useState([]), [error, setError] = useState(""), [at, setAt] = useState(0), [all, setAll] = useState(false);
@@ -86,6 +97,7 @@ export default function PipVisits({ tools }) {
           </Panel>
         </>
       )}
+      <Useful days={days} name={name} />
       <p style={{ color: "var(--faint)" }}>Only people who said yes are counted, so the real number is higher. {rows?.length > 0 && list.length > 0 && `${pct(list.filter((v) => v.device === "phone").length, list.length)} of these visits are on phones. `}These visits are not mixed into your portfolio's Analytics. “Count visits” in Settings turns both on or off.</p>
     </section>
   );
