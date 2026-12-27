@@ -1,7 +1,10 @@
 /* Full Crew's portrait, made from whatever cut-out is uploaded in the admin: cropped to the upper body, black and white,
    with the page's orange light along the edges, and the same picture in colour for under the cursor.
    READY holds pictures already made this way, so visitors get a small file. Any other upload is made on the spot. */
-const READY = { "my5flof2-hero-cutout2.png": ["/crew/portrait-2.webp", "/crew/portrait-2-color.webp"] };
+const READY = {
+  "hero-cutout3.png": ["/crew/portrait-3.webp", "/crew/portrait-3-color.webp"],
+  "my5flof2-hero-cutout2.png": ["/crew/portrait-2.webp", "/crew/portrait-2-color.webp"],
+};
 export const readyPortrait = (url) => READY[String(url || "").split(/[?#]/)[0].split("/").pop()];
 
 const STORE = "crew-portrait-1";
