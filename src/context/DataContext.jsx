@@ -91,7 +91,7 @@ export function DataProvider({ children }) {
       setState({ loading: false, error: null, data });
 
       // last 30%: the real images of the first screen (portrait, role photos). The book covers stand further down and load by themselves
-      const imgs = [...new Set([(document.documentElement.dataset.design === "crew" && readyPortrait(data.profile.photo)?.[0]) || data.profile.photo, ...data.roles.map((r) => r.image)].slice(0, 3).filter(Boolean))];
+      const imgs = [...new Set([((document.documentElement.dataset.design || "crew") === "crew" && readyPortrait(data.profile.photo)?.[0]) || data.profile.photo, ...data.roles.map((r) => r.image)].slice(0, 3).filter(Boolean))];
       if (!imgs.length) { setProgress(100); return; }
       let got = 0;
       imgs.forEach((src) =>
