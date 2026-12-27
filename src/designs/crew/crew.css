@@ -79,6 +79,7 @@
 .cw-me { position: absolute; left: 50%; bottom: 0; height: min(80vh, 62vw); aspect-ratio: 0.9; translate: -50% 0; }
 .cw-face { position: relative; width: 100%; height: 100%; }
 .cw-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; animation: cw-fade 0.4s; } .cw-face .is-color { pointer-events: none; }
+.cw-face .is-soft { pointer-events: none; filter: blur(9px); animation: none; transition: opacity 0.35s, visibility 0.35s; } .cw-face .is-soft[data-gone] { opacity: 0; visibility: hidden; }
 .cw-face[data-plain-photo] img:first-child { filter: grayscale(1) contrast(1.08) brightness(0.85); }
 .cw-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 17vh; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 .cw-intro { position: absolute; z-index: 1; left: var(--pad); bottom: clamp(78px, 12vh, 130px); width: min(31vw, 430px); display: grid; gap: 12px; justify-items: start; }

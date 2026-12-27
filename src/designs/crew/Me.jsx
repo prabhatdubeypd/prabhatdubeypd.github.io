@@ -13,6 +13,7 @@ export default function Me() {
   const url = profile.photo, hover = features.hoverEffects !== false;
   const [made, setMade] = useState({}); // { url, pair }
   const [near, setNear] = useState(false); // the colour picture is only fetched once somebody points
+  const [seen, setSeen] = useState(""); // the picture that has arrived
   const box = useRef(null), color = useRef(null);
   const ready = readyPortrait(url);
   const pair = ready || (made.url === url ? made.pair : null);
@@ -62,10 +63,19 @@ export default function Me() {
     };
   }, [hover, still]);
 
+  const main = pair?.[0], here = !!main && seen === main;
+  // the colour picture comes along once the first one is there, so it is ready before anybody points
+  useEffect(() => {
+    if (!here || !hover || !window.matchMedia("(hover: hover)").matches || navigator.connection?.saveData) return undefined;
+    const id = setTimeout(() => setNear(true), 1200);
+    return () => clearTimeout(id);
+  }, [here, hover]);
+
   const plain = !ready && made.plain;
   return (
     <div ref={box} className="cw-face" data-b="Pixel" data-name="portrait" data-plain-photo={plain || undefined}>
-      {pair && <img src={pair[0]} alt={tx(profile.name, lang)} fetchPriority="high" draggable={false} />}
+      {pair && <img key={main} ref={(el) => { if (el?.complete && el.naturalWidth) setSeen(main); }} src={main} alt={tx(profile.name, lang)} fetchPriority="high" draggable={false} onLoad={() => setSeen(main)} />}
+      {pair?.[2] && <img className="is-soft" data-gone={here || undefined} src={pair[2]} alt="" aria-hidden="true" draggable={false} />}
       {pair && hover && near && <img ref={color} className="is-color" src={pair[1]} alt="" aria-hidden="true" draggable={false} style={{ visibility: "hidden" }} />}
     </div>
   );
