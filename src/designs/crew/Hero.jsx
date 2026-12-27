@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
@@ -7,6 +7,7 @@ import { put, useTick } from "../afterhours/hooks";
 import { useReducedMotion } from "../motion";
 import { useCopy } from "./copy";
 import { Typed } from "./parts";
+import Me from "./Me";
 
 export default function Hero({ works, live }) {
   const { lang } = useSettings();
@@ -14,7 +15,6 @@ export default function Hero({ works, live }) {
   const copy = useCopy();
   const still = useReducedMotion();
   const word = useRef(null), me = useRef(null);
-  const [src, setSrc] = useState("/crew/portrait.webp");
   const L = (en, hi) => (lang === "hi" ? hi : en);
   const [first, ...more] = tx(profile.name, lang).trim().split(/\s+/);
   // the word and the person part ways a little as you leave
@@ -28,7 +28,7 @@ export default function Hero({ works, live }) {
     <section id="home" data-scroll-offset="0" className="cw-hero" data-first>
       <div ref={word} className="cw-word-at"><p className="cw-word" data-b="Color" data-name="giant word" aria-hidden="true">{copy.word}</p></div>
       <div className="cw-glow" aria-hidden="true" />
-      <div ref={me} className="cw-me"><img data-b="Pixel" data-name="portrait" src={src} onError={() => profile.photo && setSrc(profile.photo)} alt={tx(profile.name, lang)} width="1135" height="1085" fetchPriority="high" draggable={false} /></div>
+      <div ref={me} className="cw-me"><Me /></div>
       <div className="cw-intro">
         <p className="cw-hello" data-b="Type" data-say="writing" data-name="hello"><Typed>{copy.hello}</Typed></p>
         <h1 className="cw-name"><span data-b="Grid" data-say="typing" data-name="name"><Typed>{first}</Typed></span>{more.length > 0 && <span data-b="Type" data-say="typing" data-name="name"><Typed>{more.join(" ")}</Typed><i>.</i></span>}</h1>

@@ -29,6 +29,6 @@ export function Screen({ p, i = 0 }) {
     if (ref.current) drawScreen(ref.current.getContext("2d"), ref.current.width, ref.current.height, p, paintOf(i));
   }, [p, i, photo]);
   const label = tx(p.title, lang);
-  if (photo) return <img className="cw-screen" src={p.image} alt={label} loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />;
+  if (photo) return <img className="cw-screen" src={p.image} alt={label} width={tall ? 720 : 1280} height={tall ? 1558 : 800} loading="lazy" decoding="async" draggable={false} onError={() => setBroken(true)} />;
   return <canvas ref={ref} className="cw-screen" width={tall ? 400 : 800} height={tall ? 850 : 500} role="img" aria-label={label} />;
 }
