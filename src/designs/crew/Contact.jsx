@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowUpRight, FileText, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 import InstallApp from "../../components/InstallApp";
 import PipMark from "../../components/PipMark";
+import DhruvMark from "../../components/DhruvMark";
 import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
 import { tx } from "../../lib/i18n";
@@ -50,6 +51,7 @@ export default function Contact() {
       <div className="cw-foot">
         <span>© {new Date().getFullYear()} {tx(profile.name, lang)}</span>
         <a href="https://lab.prabhatdubey.com"><PipMark /></a>
+        <a href="https://dhruv.prabhatdubey.com"><DhruvMark /></a>
         <button type="button" onClick={fire("open-privacy")}>{tr("privacy", "Privacy Policy")}</button>
         <button type="button" onClick={fire("open-consent")}>{tr("cookie_settings", "Cookie settings")}</button>
         <InstallApp />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Spade, Sun, X } from "lucide-react";
 import PipMark from "../../components/PipMark";
+import DhruvMark from "../../components/DhruvMark";
 import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
 import { prefetchGames } from "../../lib/games";
@@ -28,7 +29,7 @@ export default function Nav({ paper }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [menu]);
-  const links = [["#projects", t("projects")], ["#about", tx({ en: "About", hi: "परिचय" }, lang)], ["#story", t("story")], ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", <PipMark key="pip" />], ["#contact", t("contact")]];
+  const links = [["#projects", t("projects")], ["#about", tx({ en: "About", hi: "परिचय" }, lang)], ["#story", t("story")], ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", <PipMark key="pip" />], ["https://dhruv.prabhatdubey.com", <DhruvMark key="dhruv" />], ["#contact", t("contact")]];
   const openGames = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     fire(games ? "open-king-games" : "open-king-card", { x: r.left + r.width / 2, y: r.bottom })();

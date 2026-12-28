@@ -4,6 +4,7 @@ import { useSettings } from "../context/SettingsContext";
 import { useData } from "../context/DataContext";
 import { tx } from "../lib/i18n";
 import PipMark from "./PipMark";
+import DhruvMark from "./DhruvMark";
 import Bell from "./Bell";
 import GamesBanner from "./GamesBanner";
 import { prefetchGames } from "../lib/games";
@@ -89,7 +90,7 @@ export default function Navbar() {
     { key: "sec:home", label: t("home"), href: "#home" },
     ...categories.map((c) => ({ key: `book:${c.id}`, label: tx(c.name, lang), href: "#projects", book: c.id })),
     { key: "sec:story", label: t("story"), href: "#story" },
-    { key: "sec:contact", label: t("contact"), href: "#contact" }, { key: "sec:lab", label: <PipMark />, href: "https://lab.prabhatdubey.com" },
+    { key: "sec:contact", label: t("contact"), href: "#contact" }, { key: "sec:lab", label: <PipMark />, href: "https://lab.prabhatdubey.com" }, { key: "sec:dhruv", label: <DhruvMark />, href: "https://dhruv.prabhatdubey.com" },
   ];
 
   // an open book wins over the scroll position

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Spade, Sun, X } from "lucide-react";
 import PipMark from "../../components/PipMark";
+import DhruvMark from "../../components/DhruvMark";
 import { useData } from "../../context/DataContext";
 import { useSettings } from "../../context/SettingsContext";
 import { prefetchGames } from "../../lib/games";
@@ -30,7 +31,7 @@ export default function Nav() {
   const links = [
     ["#story", t("story")],
     ["#projects", t("projects")],
-    ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", <PipMark key="pip" />],
+    ["#snippets", "Snippets"], ["https://lab.prabhatdubey.com", <PipMark key="pip" />], ["https://dhruv.prabhatdubey.com", <DhruvMark key="dhruv" />],
     ["#contact", t("contact")],
   ];
   const openCard = (e) => {
